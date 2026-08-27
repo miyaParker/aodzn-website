@@ -14,6 +14,7 @@ import CustomCursor from '../CustomCursor';
 import { applyMagneticEffect } from '../../lib/animations';
 import { CommunityItem, CommunityStack } from '../CommunityCarousel';
 import { AboutPageContent, BootcampStat, HomePageContent, MentorshipStat, MentorshipTestimonial, SiteSettings, SpeakingEvent } from '../../types';
+import JournalListView from './JournalListView';
 
 export const EASE = [0.76, 0, 0.24, 1] as const;
 
@@ -516,7 +517,7 @@ function ServiceCard({
           alt=""
           loading="lazy"
           className={`absolute inset-0 -z-10 w-full h-full object-cover transition-opacity duration-300 ${
-            isActive ? 'opacity-100' : 'opacity-0'
+            isActive ? 'opacity-100 blur-sm' : 'opacity-0 blur-none'
           }`}
         />
         <div
@@ -527,14 +528,14 @@ function ServiceCard({
         />
 
         <h3
-          className={`font-medium text-2xl sm:text-3xl uppercase leading-[0.95] transition-colors duration-300 ${
+          className={`font-semibold text-2xl sm:text-2xl tracking-tight uppercase leading-[0.95] transition-colors duration-300 ${
             isActive ? 'text-white' : 'text-black'
           }`}
         >
           {service.name}
         </h3>
         <p
-          className={`text-sm sm:text-base leading-relaxed transition-colors duration-300 ${
+          className={`text-sm sm:text-base leading-relaxed font-medium transition-colors duration-300 ${
             isActive ? 'text-white/80' : 'text-neutral-600'
           }`}
         >

@@ -10,7 +10,6 @@ export default function MovesPeopleSection() {
     <section className="relative w-full">
       <div
         className="h-screen w-full flex items-center justify-center px-6 sm:px-10 lg:px-16 overflow-hidden"
-        style={{ backgroundColor: '#F6F6F4' }}
       >
         <h2
           className="font-display font-medium uppercase leading-[0.9] text-7xl sm:text-9xl lg:text-[10rem] text-center text-black"
