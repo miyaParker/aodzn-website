@@ -205,7 +205,7 @@ export default function JournalArticleView({
         onOpenShowreel={() => {}}
       />
 
-      <main className="relative z-10 pt-28 px-8 xl:px-16">
+      <main className="relative z-10 pt-28 px-5 xl:px-16">
         <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500 mb-6">
           <Link href="/" className="hover:text-black transition-colors">Home</Link>
           <span className="mx-2">/</span>

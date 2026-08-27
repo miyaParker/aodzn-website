@@ -13,7 +13,7 @@ const SIZE_STYLES = {
   xs: 'px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-base',
   sm: 'px-3 sm:px-4 py-1.5 sm:py-2 text-lg sm:text-xl lg:text-2xl',
   md: 'px-4 sm:px-5 py-1.5 sm:py-2 text-2xl sm:text-3xl lg:text-4xl',
-  lg: 'px-4 sm:px-5 lg:px-6 py-1.5 sm:py-2 lg:py-2.5 text-sm sm:text-3xl lg:text-4xl',
+  lg: 'px-2.5 sm:px-5 lg:px-6 py-0.5 sm:py-2 lg:py-2.5 text-lg sm:text-3xl lg:text-4xl',
 } as const;
 
 export type TagSize = keyof typeof SIZE_STYLES;

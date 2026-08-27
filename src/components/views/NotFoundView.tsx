@@ -47,7 +47,7 @@ export default function NotFoundView({ siteSettings, footerCta, contactModalCont
         onOpenShowreel={() => {}}
       />
 
-      <main className="relative z-10 min-h-screen flex flex-col justify-center lg:justify-end px-8 xl:px-16 overflow-hidden">
+      <main className="relative z-10 min-h-screen flex flex-col justify-center lg:justify-end px-5 xl:px-16 overflow-hidden">
         <div className="relative w-full">
         {/* Single rotating project photo — same spot and size the whole
             time, just swapping which case study it shows and links to.

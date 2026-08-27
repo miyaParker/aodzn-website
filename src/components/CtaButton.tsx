@@ -7,7 +7,10 @@ import { createRipple } from '../lib/animations';
 const SIZE_CLASSES = {
   sm: 'px-6 sm:px-8 py-3 sm:py-4 text-lg sm:text-2xl',
   md: 'px-8 py-4 text-2xl sm:text-3xl',
-  lg: 'px-8 py-4 text-4xl',
+  // Unlike sm/md, this used to be a flat text-4xl with no mobile step —
+  // fine for short labels, but a longer one (e.g. "See where I've spoken")
+  // could overflow/wrap awkwardly on a narrow phone screen.
+  lg: 'px-6 sm:px-8 py-3 sm:py-4 text-2xl sm:text-3xl lg:text-4xl',
 } as const;
 
 const ICON_SIZE_CLASSES = {
@@ -25,6 +28,8 @@ interface CtaButtonProps {
   label: string;
   // Renders as an <a> when provided, a <button> otherwise.
   href?: string;
+  // For external hrefs — opens in a new tab with rel="noopener noreferrer".
+  target?: '_blank';
   onClick?: () => void;
   size?: keyof typeof SIZE_CLASSES;
   variant?: keyof typeof VARIANT_CLASSES;
@@ -40,6 +45,7 @@ interface CtaButtonProps {
 export default function CtaButton({
   label,
   href,
+  target,
   onClick,
   size = 'lg',
   variant = 'dark',
@@ -63,7 +69,15 @@ export default function CtaButton({
 
   if (href) {
     return (
-      <a href={href} onClick={handleClick} data-cursor={dataCursor} data-cursor-text={dataCursorText} className={sharedClassName}>
+      <a
+        href={href}
+        target={target}
+        rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+        onClick={handleClick}
+        data-cursor={dataCursor}
+        data-cursor-text={dataCursorText}
+        className={sharedClassName}
+      >
         {content}
       </a>
     );

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePathname } from 'next/navigation';
-import { X, Sparkles, Home, Compass, Workflow, Briefcase, BookOpen, Circle, Users } from 'lucide-react';
+import { X, Sparkles, Home, Compass, Workflow, Briefcase, BookOpen, Circle, Users, GraduationCap } from 'lucide-react';
 import { createRipple } from '../lib/animations';
 import { NavLink, SiteSettings } from '../types';
 import CtaButton from './CtaButton';
@@ -30,6 +30,7 @@ function getNavIcon(label: string) {
   if (l.includes('work')) return Briefcase;
   if (l.includes('journal') || l.includes('blog')) return BookOpen;
   if (l.includes('event') || l.includes('community')) return Users;
+  if (l.includes('bootcamp')) return GraduationCap;
   return Circle;
 }
 
@@ -44,6 +45,7 @@ function getNavDescription(label: string) {
   if (l.includes('work')) return 'Case studies from recent client projects.';
   if (l.includes('journal') || l.includes('blog')) return 'Notes and essays on design and process.';
   if (l.includes('about')) return 'Who’s behind the studio, and how it works.';
+  if (l.includes('bootcamp')) return 'A hands-on design bootcamp, on its own site.';
   if (l.includes('event') || l.includes('community')) return 'Talks, panels, and other community engagements.';
   return 'A closer look at recent work in motion.';
 }
@@ -146,24 +148,52 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
   // bar only. In the CMS data Home/Works/Journal are each stored as a
   // homepage anchor — #home, #works, #journal — so their href is swapped
   // for the actual route rather than the homepage section; Approach/Process
-  // (no page of their own) are dropped. About and Events aren't part of the
-  // CMS nav items at all, so they're spliced in directly, in the fixed
-  // order product asked for: Home, About, Works, Journal, Events.
+  // (no page of their own) are dropped. About, Events, Community, and
+  // Bootcamp aren't part of the CMS nav items at all, so they're spliced in
+  // directly, in the fixed order product asked for: Home, About, Works,
+  // Journal, Events, Community, Bootcamp. Community points at the About
+  // page's pinned Speaking/Mentorship/Bootcamp stack (same target the
+  // footer's "Community Engagements" column and About page's own in-page
+  // nav use); Bootcamp is a standalone external site rather than a page
+  // this app owns, so it opens in a new tab.
   const MEGA_MENU_ROUTES: Record<string, string> = { home: '/', works: '/works', journal: '/journal' };
   const findMegaNavItem = (key: string) => siteSettings.navItems.find((item) => item.href.replace(/^#/, '') === key);
-  const megaMenuItems = (['home', 'about', 'works', 'journal', 'events'] as const)
-    .map((key) => {
+  type MegaMenuLinkItem = { label: string; href: string; external?: boolean };
+  const megaMenuItems = (['home', 'about', 'works', 'journal', 'events', 'community', 'bootcamp'] as const)
+    .map((key): MegaMenuLinkItem | null => {
       if (key === 'about') return { label: 'About', href: '/about' };
       if (key === 'events') return { label: 'Events', href: '/about/events' };
+      if (key === 'community') return { label: 'Community', href: '/about#community-stack' };
+      if (key === 'bootcamp') return { label: 'Bootcamp', href: 'https://bootcamp.aodzn.com', external: true };
       const item = findMegaNavItem(key);
       return item ? { ...item, href: MEGA_MENU_ROUTES[key] } : null;
     })
-    .filter((item): item is { label: string; href: string } => item !== null);
-  // All destination links, plus the Show Reel action, fit comfortably in
-  // one column together. Each item keeps its original index so
-  // hover-swatch gradients and stagger delays stay tied to absolute
-  // position.
-  const megaMenuColumnOne = megaMenuItems.map((item, index) => ({ item, index }));
+    .filter((item): item is MegaMenuLinkItem => item !== null);
+  // Destination links plus the Show Reel action are split across two
+  // columns (first half / second half) so the whole menu — including the
+  // preview panel beside it — fits within one screen on medium/large
+  // viewports instead of stacking into a single tall column that forces a
+  // scroll. Each entry keeps its original absolute index so hover-swatch
+  // gradients and stagger delays stay tied to position regardless of which
+  // column it lands in.
+  type MegaEntry = { label: string; index: number } & (
+    | { type: 'link'; href: string; external?: boolean }
+    | { type: 'button'; onClick: () => void }
+  );
+  const megaMenuEntries: MegaEntry[] = [
+    ...megaMenuItems.map((item, index): MegaEntry => ({ type: 'link', label: item.label, href: item.href, external: item.external, index })),
+    {
+      type: 'button',
+      label: siteSettings.navbarShowreelLabel,
+      index: megaMenuItems.length,
+      onClick: () => {
+        setMobileMenuOpen(false);
+        onOpenShowreel();
+      },
+    },
+  ];
+  const megaMenuColumnSplit = Math.ceil(megaMenuEntries.length / 2);
+  const megaMenuColumns = [megaMenuEntries.slice(0, megaMenuColumnSplit), megaMenuEntries.slice(megaMenuColumnSplit)];
 
   // The preview panel shows what to expect on whichever destination is
   // currently hovered (falling back to the current page), reusing the
@@ -297,12 +327,12 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
       <header
         id="navbar-header"
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-          isScrolled
+          isScrolled && !mobileMenuOpen
             ? 'py-3.5 bg-white/70 backdrop-blur-md border-b border-black/5'
             : 'py-6 bg-transparent'
         } ${hideForSection && !mobileMenuOpen ? '-translate-y-full pointer-events-none' : 'translate-y-0'}`}
       >
-        <div className="px-8 xl:px-16 flex items-center justify-between">
+        <div className="px-5 xl:px-16 flex items-center justify-between">
           {/* Logo */}
           <a
             href={isHome ? '#home' : '/'}
@@ -365,8 +395,12 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             />
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile Menu Button — visible up through the end of the tablet
+              range (lg:hidden), matching the desktop trigger's hidden
+              lg:flex above so exactly one is ever shown; md:hidden here
+              used to leave a dead zone between md and lg with no trigger
+              at all. */}
+          <div className="flex items-center gap-2 lg:hidden">
             <MenuToggle
               open={mobileMenuOpen}
               light={mobileMenuOpen}
@@ -376,11 +410,16 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
         </div>
       </header>
 
-      {/* Mega menu — a full-screen, full-height takeover rather than a
-          floating panel. The page is fully hidden behind it while open.
-          Content splits into 3 columns on large screens: two of nav links,
-          one of contact/social info, with a full-width bar pinned to the
-          very bottom for the wordmark and primary CTA. */}
+      {/* Mega menu — a full-screen takeover on medium/large screens, where
+          the whole thing (two nav columns, preview panel, bottom bar) is
+          capped to one viewport height with no scroll — nav labels use a
+          vh-based clamp() so they shrink to fit rather than pushing the
+          layout past h-screen. On mobile there's no room to shrink text
+          further, so instead of forcing a full h-screen (leaving empty
+          black space below short content) the panel is only pinned at the
+          top and sized to its own content (h-max) — capped at max-h-screen
+          with its own overflow-y-auto still in place as a fallback for
+          whenever the content itself runs taller than one viewport. */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -389,71 +428,76 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="fixed inset-0 z-30 h-full bg-black text-white flex flex-col overflow-y-auto"
+            className="fixed top-0 inset-x-0 h-max max-h-screen z-30 bg-black text-white flex flex-col overflow-y-auto lg:inset-0 lg:h-screen lg:overflow-hidden"
           >
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-x-12 items-start w-full px-6 sm:px-10 lg:px-16 xl:px-24 pt-28 sm:pt-32">
-              <nav className="flex flex-col">
-                {megaMenuColumnOne.map(({ item, index }) => {
-                  const isActive = index === activeMegaIndex;
-                  return (
-                    <motion.a
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      onMouseEnter={() => setHoveredMegaIndex(index)}
-                      onMouseLeave={() => setHoveredMegaIndex(null)}
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: index * 0.05, ease: EASE }}
-                      className={`group py-3 sm:py-4 font-display uppercase text-7xl sm:text-8xl lg:text-6xl xl:text-7xl leading-tight transition-colors duration-300 flex items-center gap-6 ${
+            <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-10 xl:gap-16 w-full px-6 sm:px-10 lg:px-16 xl:px-24 pt-24 sm:pt-28 lg:pt-20">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 xl:gap-x-16 lg:flex-1">
+                {megaMenuColumns.map((column, columnIndex) => (
+                  <nav key={columnIndex} className="flex flex-col lg:justify-center">
+                    {column.map((entry) => {
+                      const isActive = entry.index === activeMegaIndex;
+                      const className = `group py-2.5 sm:py-3 text-left font-display uppercase text-[clamp(2rem,7vh,5.5rem)] lg:text-[clamp(2.5rem,8vh,5.5rem)] leading-[0.95] transition-colors duration-300 flex items-center gap-4 xl:gap-6 ${
                         isActive ? 'text-[#04a3cc]' : 'text-white hover:text-neutral-400'
-                      }`}
-                    >
-                      {item.label}
-                      <NavItemSwatch label={item.label} index={index} />
-                    </motion.a>
-                  );
-                })}
-                <motion.button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenShowreel();
-                  }}
-                  onMouseEnter={() => setHoveredMegaIndex(megaMenuItems.length)}
-                  onMouseLeave={() => setHoveredMegaIndex(null)}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: megaMenuItems.length * 0.05, ease: EASE }}
-                  className="group py-3 sm:py-4 text-left font-display uppercase text-7xl sm:text-8xl lg:text-6xl xl:text-7xl leading-tight text-white hover:text-neutral-400 transition-colors duration-300 flex items-center gap-6"
-                >
-                  {siteSettings.navbarShowreelLabel}
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 flex items-center justify-center w-0 h-11 sm:h-12 rounded-lg overflow-hidden opacity-0 scale-90 group-hover:w-11 sm:group-hover:w-12 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 ease-out"
-                    style={{ background: NAV_PREVIEW_GRADIENTS[megaMenuItems.length % NAV_PREVIEW_GRADIENTS.length] }}
-                  >
-                    <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0" strokeWidth={1.75} />
-                  </span>
-                </motion.button>
-              </nav>
+                      }`;
+                      const swatch = <NavItemSwatch label={entry.label} index={entry.index} />;
+                      const motionProps = {
+                        onMouseEnter: () => setHoveredMegaIndex(entry.index),
+                        onMouseLeave: () => setHoveredMegaIndex(null),
+                        initial: { opacity: 0, y: 16 },
+                        animate: { opacity: 1, y: 0 },
+                        transition: { duration: 0.5, delay: entry.index * 0.05, ease: EASE },
+                        className,
+                      };
+                      if (entry.type === 'button') {
+                        return (
+                          <motion.button key={entry.label} onClick={entry.onClick} {...motionProps}>
+                            {entry.label}
+                            {swatch}
+                          </motion.button>
+                        );
+                      }
+                      return (
+                        <motion.a
+                          key={entry.label}
+                          href={entry.href}
+                          target={entry.external ? '_blank' : undefined}
+                          rel={entry.external ? 'noopener noreferrer' : undefined}
+                          onClick={() => setMobileMenuOpen(false)}
+                          {...motionProps}
+                        >
+                          {entry.label}
+                          {swatch}
+                        </motion.a>
+                      );
+                    })}
+                  </nav>
+                ))}
+              </div>
 
               {/* Preview panel — shows what to expect on whichever
                   destination is currently hovered (falling back to the
                   current page), using the same gradient/icon pairing as
                   each link's own inline hover swatch. Desktop-only, since
-                  hover has no equivalent on touch. */}
+                  hover has no equivalent on touch. Fixed width/height
+                  (rather than stretching to fill the row) so it stays
+                  compact next to the two nav columns instead of forcing
+                  the whole menu taller than the viewport. */}
               <div
-                className="hidden lg:flex flex-col justify-end aspect-[4/5] rounded-2xl overflow-hidden p-8"
+                className="hidden lg:flex flex-col justify-between shrink-0 w-64 xl:w-80 aspect-[3/4] max-h-[52vh] rounded-2xl overflow-hidden p-6 xl:p-8"
                 style={{ background: NAV_PREVIEW_GRADIENTS[megaPreviewIndex % NAV_PREVIEW_GRADIENTS.length] }}
               >
-                <MegaPreviewIcon className="w-12 h-12 text-white mb-4" strokeWidth={1.5} />
-                <span className="font-display uppercase text-xl text-white">{megaPreviewLabel}</span>
-                <p className="mt-2 text-sm text-white/70 leading-snug">{megaPreviewDescription}</p>
+                <p className="text-sm text-white/85 leading-snug max-w-[14rem]">{megaPreviewDescription}</p>
+                <div className="flex flex-col items-start gap-3">
+                  <MegaPreviewIcon className="w-10 h-10 text-white" strokeWidth={1.5} />
+                  <span className="font-display uppercase text-lg text-white">{megaPreviewLabel}</span>
+                </div>
               </div>
             </div>
 
-            {/* Full-width bar pinned to the bottom of the screen. */}
-            <div className="w-full flex items-center justify-between gap-6 px-6 sm:px-10 lg:px-16 xl:px-24 pt-10 sm:pt-14 pb-10 sm:pb-16 mt-16 sm:mt-24">
+            {/* Full-width bar pinned to the bottom of the screen — CTA
+                stacks under the logo on mobile rather than squeezing beside
+                it, since size="lg" text is meant to run large. */}
+            <div className="w-full flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-10 lg:px-16 xl:px-24 pt-6 sm:pt-8 pb-6 sm:pb-8 lg:mt-0">
               {siteSettings.logo && (
                 <img
                   src={siteSettings.logo}
@@ -468,7 +512,7 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
                   setMobileMenuOpen(false);
                   onOpenContact();
                 }}
-                size="sm"
+                size="lg"
                 variant="light"
               />
             </div>

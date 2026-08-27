@@ -12,7 +12,7 @@ interface ProcessTimelineProps {
 
 export default function ProcessTimeline({ content }: ProcessTimelineProps) {
   return (
-    <section id="approach" className="min-h-screen w-full px-8 xl:px-16 pt-16 flex flex-col">
+    <section id="approach" className="min-h-screen w-full px-5 xl:px-16 pt-16 flex flex-col">
       {/* Subhead */}
       <div className="text-center space-y-3">
         <h2 className="text-5xl sm:text-7xl lg:text-8xl font-display font-medium text-black max-w-4xl mx-auto leading-[0.9] tracking uppercase">
@@ -34,7 +34,7 @@ export default function ProcessTimeline({ content }: ProcessTimelineProps) {
 
       {/* Illustrations */}
       <div className="flex-1 flex items-center mt-12 sm:mt-16">
-        <div className="w-full flex flex-col sm:flex-row justify-center items-center gap-8 sm:gap-12 lg:gap-24">
+        <div className="w-full flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-8 sm:gap-12 lg:gap-24">
           {content.illustrations.map((illustration, index) => (
             <motion.div
               key={illustration}

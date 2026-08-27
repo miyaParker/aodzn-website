@@ -192,7 +192,11 @@ function StepCard({
           tabIndex={0}
           onFocus={showPreview}
           onBlur={hidePreview}
-          className="relative flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-10 outline-none"
+          // lg:flex-row (not sm:) — the fixed-width description (w-80) plus
+          // the flex-1 title left almost no room for either at tablet
+          // widths; the hover-preview spacer below is also gated to lg, so
+          // there's no benefit to combining into a row any earlier than that.
+          className="relative flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-10 outline-none"
         >
           <div className="shrink-0 overflow-hidden">
             <motion.span
@@ -220,7 +224,7 @@ function StepCard({
           </h3>
 
           <motion.p
-            className="sm:w-80 shrink-0 text-neutral-400 text-sm sm:text-base leading-relaxed"
+            className="lg:w-80 shrink-0 text-neutral-400 text-sm sm:text-base leading-relaxed"
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0 }}
@@ -229,7 +233,7 @@ function StepCard({
             {step.description}
           </motion.p>
 
-          <span ref={anchorRef} aria-hidden="true" className="hidden sm:block sm:flex-1 sm:min-w-8 sm:self-stretch" />
+          <span ref={anchorRef} aria-hidden="true" className="hidden lg:block lg:flex-1 lg:min-w-8 lg:self-stretch" />
 
           {/* Hover preview: slides into the gap between the title and the
               description, in whatever space is actually left over. */}

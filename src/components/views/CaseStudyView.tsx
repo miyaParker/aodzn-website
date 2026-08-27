@@ -125,7 +125,7 @@ export default function CaseStudyView({
             headline, matching the reference banner exactly. */}
         <section
           id="overview"
-          className="relative pt-36 sm:pt-44 pb-16 sm:pb-20 px-8 xl:px-16 overflow-hidden"
+          className="relative pt-36 sm:pt-44 pb-16 sm:pb-20 px-5 xl:px-16 overflow-hidden"
           style={{ backgroundColor: accentColor }}
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8 sm:gap-4 mb-8 sm:mb-10">
@@ -167,12 +167,12 @@ export default function CaseStudyView({
             className="lg:sticky lg:top-0 lg:h-screen flex flex-col"
             style={{ backgroundColor: tint(primaryColor, 0.08) }}
           >
-            <div className="flex-1 flex items-center px-8 xl:px-16 py-16 lg:py-0">
+            <div className="flex-1 flex items-center px-5 xl:px-16 py-16 lg:py-0">
               <h2 className="font-display font-medium uppercase text-6xl sm:text-7xl lg:text-9xl leading-[0.92] max-w-md">
                 {cs.challengeHeadline}
               </h2>
             </div>
-            <div className="px-8 xl:px-16 py-14" style={{ backgroundColor: accentColor }}>
+            <div className="px-5 xl:px-16 py-14" style={{ backgroundColor: accentColor }}>
               <span className="text-2xl sm:text-4xl font-medium" style={{ color: ink(accentColor) }}>The Challenge</span>
             </div>
           </div>
@@ -181,10 +181,10 @@ export default function CaseStudyView({
             <Reveal className="aspect-[2.7/2] overflow-hidden bg-neutral-100">
               <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
             </Reveal>
-            <Reveal className="px-8 xl:px-16">
+            <Reveal className="px-5 xl:px-16">
               <p className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 leading-relaxed">{cs.overview}</p>
             </Reveal>
-            <Reveal className="px-8 xl:px-16">
+            <Reveal className="px-5 xl:px-16">
               <p className="text-lg text-neutral-700 leading-relaxed">{cs.challenge}</p>
             </Reveal>
             <Reveal className="aspect-[2.7/2] overflow-hidden bg-neutral-100">
@@ -228,7 +228,7 @@ export default function CaseStudyView({
         {/* Pull quote — the project's own words on what changed, paired
             with the one-line principle it was designed around. */}
         <section
-          className="relative py-24 sm:py-32 px-8 xl:px-16 flex flex-col items-center text-center gap-8"
+          className="relative py-24 sm:py-32 px-5 xl:px-16 flex flex-col items-center text-center gap-8"
           style={{ backgroundColor: primaryColor }}
         >
           <Reveal className="max-w-4xl">
@@ -250,12 +250,12 @@ export default function CaseStudyView({
             className="lg:sticky lg:top-0 lg:h-screen flex flex-col"
             style={{ backgroundColor: tint(primaryColor, 0.08) }}
           >
-            <div className="flex-1 flex items-center px-8 xl:px-16 py-16 lg:py-0">
+            <div className="flex-1 flex items-center px-5 xl:px-16 py-16 lg:py-0">
               <h2 className="font-display font-medium uppercase text-6xl sm:text-7xl lg:text-9xl leading-[0.92] max-w-md">
                 {cs.solutionHeadline}
               </h2>
             </div>
-            <div className="px-8 xl:px-16 py-14" style={{ backgroundColor: accentColor }}>
+            <div className="px-5 xl:px-16 py-14" style={{ backgroundColor: accentColor }}>
               <span className="text-2xl sm:text-4xl font-medium" style={{ color: ink(accentColor) }}>My Solution</span>
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function CaseStudyView({
             <Reveal className="aspect-[4/3] overflow-hidden bg-neutral-100">
               <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
             </Reveal>
-            <Reveal className="px-8 xl:px-16">
+            <Reveal className="px-5 xl:px-16">
               <p className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 leading-relaxed">{cs.solution}</p>
             </Reveal>
             <Reveal className="aspect-[4/3] overflow-hidden bg-neutral-100">
@@ -316,7 +316,7 @@ export default function CaseStudyView({
         {/* The Impact: closes the page out with the growth narrative —
             headline plus copy, full-width, no sticky two-column composition
             like Challenge/Solution. */}
-        <section id="impact" className="py-24 sm:py-32 px-8 xl:px-16" style={{ backgroundColor: accentColor }}>
+        <section id="impact" className="py-24 sm:py-32 px-5 xl:px-16" style={{ backgroundColor: accentColor }}>
           <div className="max-w-3xl mx-auto text-center">
             <Reveal>
               <span className="text-sm sm:text-base font-bold uppercase tracking-widest" style={{ color: ink(accentColor, 0.6) }}>The Impact</span>

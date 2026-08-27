@@ -192,7 +192,7 @@ function DesktopTrack({ reviewsUrl }: { reviewsUrl?: string }) {
         <motion.div
           animate={{ filter: hoveredIndex !== null ? 'blur(8px)' : 'blur(0px)', opacity: hoveredIndex !== null ? 0.5 : 1 }}
           transition={{ duration: 0.3, ease: EASE }}
-          className="px-8 xl:px-16 pt-10 sm:pt-12 flex items-start justify-between gap-8"
+          className="px-5 xl:px-16 pt-10 sm:pt-12 flex items-start justify-between gap-8"
         >
           <div>
             <SectionEyebrow />
@@ -269,8 +269,10 @@ function TestimonialCard({
   );
 }
 
-// Mobile / tablet: a plain, natively swipeable horizontal scroller — no
-// scroll-jacking, since hijacking vertical scroll doesn't translate to touch.
+// Mobile / tablet: cards stacked vertically, one per row — no
+// scroll-jacking, since hijacking vertical scroll doesn't translate to touch,
+// and no horizontal swipe either (a swipeable row can hide later cards from
+// anyone who doesn't think to swipe).
 function MobileStack({ reviewsUrl }: { reviewsUrl?: string }) {
   return (
     <div className="lg:hidden px-6 sm:px-10 pt-20 pb-16 flex flex-col gap-8">
@@ -281,12 +283,12 @@ function MobileStack({ reviewsUrl }: { reviewsUrl?: string }) {
 
       {reviewsUrl && <ReadReviewsLink reviewsUrl={reviewsUrl} />}
 
-      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory -mx-6 px-6 sm:-mx-10 sm:px-10 pb-2">
+      <div className="flex flex-col gap-5">
         {TESTIMONIALS.map((testimonial) => (
           <div
             key={testimonial.name}
             style={{ backgroundColor: testimonial.bgAccent }}
-            className={`snap-start shrink-0 w-[300px] text-[#111111] p-6 flex flex-col gap-10 ${GLASS_CARD_CLASS}`}
+            className={`w-full text-[#111111] p-6 flex flex-col gap-10 ${GLASS_CARD_CLASS}`}
           >
             <CardBody testimonial={testimonial} />
           </div>

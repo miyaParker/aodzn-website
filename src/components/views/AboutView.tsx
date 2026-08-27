@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, MotionValue, useScroll, useTransform } from 'motion/react';
 import Link from 'next/link';
-import { ArrowUpRight, MapPin, Rocket, Target, TrendingUp } from 'lucide-react';
+import { MapPin, Rocket, Target, TrendingUp, X } from 'lucide-react';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
+import MentorshipModal from '../MentorshipModal';
 import GrowRevealCard from '../GrowRevealCard';
 import Tag from '../Tag';
 import CtaButton from '../CtaButton';
@@ -48,24 +49,50 @@ const MARQUEE_WORDS = [
 const SERVICES = [
   {
     number: '01',
-    name: 'Product Design',
+    name: 'Product Thinking',
     description:
-      'From zero-to-one builds to mature platforms, I design interfaces that hold up under real use — not just first impressions.',
+      'I make complex products easier to understand, navigate, and use — working through the problem before I touch the interface.',
     image: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=1200&q=80',
   },
   {
     number: '02',
-    name: 'Brand & Identity',
+    name: 'Visual Craft',
     description:
-      'Visual language, art direction, and typography that carry a product beyond its first release — and still make sense on version ten.',
+      'I make digital experiences feel clear, expressive, and considered — using typography, motion, and detail with intent.',
     image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
   },
   {
     number: '03',
-    name: 'Motion & Craft',
+    name: 'Brand Instinct',
     description:
-      'Micro-interactions, transitions, and small moments of delight — used sparingly enough that they still mean something.',
+      'I make products feel distinctive and true to who they are — carrying the identity through beyond the logo.',
     image: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=80',
+  },
+];
+
+// Unsplash placeholders, same convention as GALLERY_IMAGES/SERVICES above —
+// swap for real photos once available. Kept editorial (image + a short,
+// reflective line) rather than a "fun facts" grid.
+const PERSONAL_INTERESTS = [
+  {
+    label: 'Photography',
+    caption: 'A habit of noticing light and the corners most people walk past.',
+    image: 'https://images.unsplash.com/photo-1519638399535-1b036603ac77?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    label: 'Objects',
+    caption: "Well-made things that don't need to announce themselves.",
+    image: 'https://images.unsplash.com/photo-1487014679447-9f8336841d58?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    label: 'Travel',
+    caption: 'New cities, taken in mostly on foot.',
+    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    label: 'Books',
+    caption: "Fewer than I'd like — but the ones that stick are usually about how people and systems actually work.",
+    image: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=800&q=80',
   },
 ];
 
@@ -178,7 +205,7 @@ export function RevealLine({ text, delay = 0 }: { text: string; delay?: number }
 // with `animate` (not `whileInView`) since it's the first thing on the page.
 function AboutHero() {
   return (
-    <section className="relative px-8 xl:px-16 pb-16 sm:pb-20 overflow-hidden">
+    <section className="relative px-5 xl:px-16 pb-16 sm:pb-20 overflow-hidden">
       <div className="w-full text-center">
         <h1 className="font-display font-medium text-7xl sm:text-9xl lg:text-[10rem] leading-[0.95] text-black">
           <span className="block overflow-hidden">
@@ -210,9 +237,8 @@ function AboutHero() {
             animate={{ y: '0%', opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
           >
-            Ten-plus years turning ambiguous problems into products people actually use — and
-            results the business can point to. Equal parts strategy, pixels, and a stubborn
-            refusal to ship anything boring.
+            I turn ambiguous problems into products people actually use, businesses can rely
+            on, and teams are proud to put into the world.
           </motion.p>
         </div>
       </div>
@@ -255,7 +281,7 @@ function IntroGallery() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         variants={galleryRowVariants}
-        className="flex items-start gap-3 sm:gap-5 px-8 xl:px-16 will-change-transform"
+        className="flex items-start gap-3 sm:gap-5 px-5 xl:px-16 will-change-transform"
       >
         {GALLERY_IMAGES.map((img) => (
           <motion.div
@@ -304,19 +330,13 @@ function SkillsMarquee({ words }: { words: string[] }) {
 // neutral-500 for the de-emphasized phrases) as the paragraph scrolls
 // through view — a progress-driven reveal rather than the single
 // whileInView fade used elsewhere on this page.
-const STORY_TOKENS: { text: string; dim?: boolean }[] = [
-  ...'I started as a'.split(' ').map((text) => ({ text })),
-  ...'brand designer,'.split(' ').map((text) => ({ text, dim: true })),
-  ...'then moved into product — from how things look to how they work. Today I bring both together: the'
-    .split(' ')
-    .map((text) => ({ text })),
-  ...'visual instinct'.split(' ').map((text) => ({ text, dim: true })),
-  ...'of a brand designer and the'.split(' ').map((text) => ({ text })),
-  ...'problem-solving mindset'.split(' ').map((text) => ({ text, dim: true })),
-  ..."of a product designer."
-    .split(' ')
-    .map((text) => ({ text })),
+const STORY_PARAGRAPHS = [
+  "I started with brand. Product design made me look closer — at people, problems, and purpose. Today, I work where visual craft meets product thinking, turning good ideas into experiences that work as well as they look.",
 ];
+const STORY_TOKENS: { text: string; dim?: boolean }[][] = STORY_PARAGRAPHS.map((paragraph) =>
+  paragraph.split(' ').map((text) => ({ text }))
+);
+const STORY_TOKEN_COUNT = STORY_TOKENS.reduce((sum, tokens) => sum + tokens.length, 0);
 
 // Same floating-sticker treatment as the old bio section's tags — scattered
 // around the text rather than in a fixed column, so positions are just
@@ -354,32 +374,45 @@ function StoryWord({
 }
 
 function StorySection() {
-  const paragraphRef = useRef<HTMLParagraphElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: paragraphRef,
-    offset: ['start 0.9', 'start 0.3'],
+    target: containerRef,
+    offset: ['start 0.9', 'end 0.3'],
   });
 
+  let tokenOffset = 0;
+
   return (
-    <section id="story" className="px-8 xl:px-16 py-20 sm:py-28">
+    <section id="story" className="px-5 xl:px-16 py-20 sm:py-28">
       <div className="relative flex flex-col items-center text-center max-w-4xl mx-auto gap-6">
         <SectionEyebrow text="About Abdul" />
-        <h2 className="sr-only">Long before product, there was brand.</h2>
+        <h2 className="sr-only">From brand design to product design, and back again.</h2>
 
-        <p
-          ref={paragraphRef}
-          className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.1] flex flex-wrap justify-center gap-x-2.5 gap-y-1"
+        <div
+          ref={containerRef}
+          className="flex flex-col gap-6 font-display font-medium text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.1]"
         >
-          {STORY_TOKENS.map((token, i) => (
-            <StoryWord
-              key={i}
-              text={token.text}
-              dim={!!token.dim}
-              progress={scrollYProgress}
-              range={[i / STORY_TOKENS.length, (i + 1) / STORY_TOKENS.length]}
-            />
-          ))}
-        </p>
+          {STORY_TOKENS.map((paragraphTokens, p) => {
+            const startOffset = tokenOffset;
+            tokenOffset += paragraphTokens.length;
+            return (
+              <p key={p} className="flex flex-wrap justify-center gap-x-2.5 gap-y-1">
+                {paragraphTokens.map((token, i) => (
+                  <StoryWord
+                    key={i}
+                    text={token.text}
+                    dim={!!token.dim}
+                    progress={scrollYProgress}
+                    range={[
+                      (startOffset + i) / STORY_TOKEN_COUNT,
+                      (startOffset + i + 1) / STORY_TOKEN_COUNT,
+                    ]}
+                  />
+                ))}
+              </p>
+            );
+          })}
+        </div>
 
         {STORY_TAGS.map((tag, i) => {
           const rotate = (i - 1) * 12;
@@ -417,16 +450,16 @@ function ServicesSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section id="services" className="relative w-full bg-white text-black px-8 xl:px-16 py-20">
+    <section id="services" className="relative w-full bg-white text-black px-5 xl:px-16 py-20">
       <div className="max-w-2xl">
         <SectionEyebrow text="Services" />
         <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black">
-          <RevealLine text="Three ways I can help." />
+          <RevealLine text="Where I add value." />
         </h2>
 
         <div className="mt-4 overflow-hidden">
           <motion.p
-            className="max-w-md text-sm sm:text-base leading-relaxed text-neutral-600 font-medium"
+            className="max-w-xl text-sm sm:text-base leading-relaxed text-neutral-600 font-medium"
             initial={{ y: '30%', opacity: 0 }}
             whileInView={{ y: '0%', opacity: 1 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -546,6 +579,67 @@ function ServiceCard({
   );
 }
 
+// A short, editorial beat after the community sections — not a "fun facts"
+// list, just a few images and a line each on the things he pays attention
+// to outside of client work. Mirrors ServicesSection's intro layout (eyebrow
+// + headline + intro paragraph, max-w-2xl), then a plain image-and-caption
+// grid rather than an overlay-label treatment, closer to how Works cards
+// pair an image with text below it than to ServiceCard's hover tiles.
+function BeyondScreenSection() {
+  return (
+    <section id="beyond" className="relative w-full bg-white text-black px-5 xl:px-16 py-20 sm:py-28">
+      <div className="max-w-2xl">
+        <SectionEyebrow text="Beyond the Screen" />
+        <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black">
+          <RevealLine text="The person behind the pixels." />
+        </h2>
+
+        <div className="mt-4 overflow-hidden">
+          <motion.p
+            className="max-w-md text-sm sm:text-base leading-relaxed text-neutral-600 font-medium"
+            initial={{ y: '30%', opacity: 0 }}
+            whileInView={{ y: '0%', opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: EASE }}
+          >
+            Design is my work, but curiosity doesn't stop at the screen. I'm interested in the
+            things people build, the places they gather, the ideas they obsess over, and the
+            details most people walk past.
+          </motion.p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8 mt-12 sm:mt-16">
+        {PERSONAL_INTERESTS.map((interest, i) => (
+          <motion.div
+            key={interest.label}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: EASE, delay: i * 0.06 }}
+            className="flex flex-col gap-3"
+          >
+            <GrowRevealCard aspect="aspect-[3/4]" delay={i * 0.06}>
+              <img
+                src={interest.image}
+                alt={interest.label}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            </GrowRevealCard>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">
+                {interest.label}
+              </span>
+              <p className="mt-1 text-sm leading-relaxed text-neutral-600">{interest.caption}</p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function JourneySection() {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -579,14 +673,14 @@ function JourneySection() {
     <section id="journey" className="relative bg-black text-white">
       <div ref={pinRef} className="hidden lg:block relative" style={{ height: `calc(100vh + ${scrollDistance}px)` }}>
         <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col">
-          <div className="px-8 xl:px-16 pt-16 sm:pt-20">
+          <div className="px-5 xl:px-16 pt-16 sm:pt-20">
             <SectionEyebrow text="The journey" dark />
             <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
               <RevealLine text="A decade, roughly." />
             </h2>
           </div>
 
-          <div className="px-8 xl:px-16 mt-8">
+          <div className="px-5 xl:px-16 mt-8">
             <div className="h-[2px] w-full bg-white/15 relative overflow-hidden rounded-full">
               <motion.div
                 className="absolute inset-y-0 left-0 w-full bg-[#A5CD04] origin-left"
@@ -599,7 +693,7 @@ function JourneySection() {
             <motion.div
               ref={trackRef}
               style={{ x: trackX }}
-              className="flex items-stretch gap-6 xl:gap-8 pl-8 xl:pl-16 pr-[38vw] will-change-transform"
+              className="flex items-stretch gap-6 xl:gap-8 pl-5 xl:pl-16 pr-[38vw] will-change-transform"
             >
               {JOURNEY.map((milestone) => (
                 <div
@@ -622,7 +716,7 @@ function JourneySection() {
 
       {/* Mobile/tablet: plain vertical stack — scroll-jacking a pinned track
           doesn't translate to touch scrolling. */}
-      <div className="lg:hidden px-8 xl:px-16 pt-16 pb-20 flex flex-col gap-8">
+      <div className="lg:hidden px-5 xl:px-16 pt-16 pb-20 flex flex-col gap-8">
         <SectionEyebrow text="The journey" dark />
         <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
           <RevealLine text="A decade, roughly." />
@@ -648,7 +742,7 @@ function JourneySection() {
 
 function PrinciplesSection() {
   return (
-    <section id="principles" className="px-8 xl:px-16 py-20 sm:py-28">
+    <section id="principles" className="px-5 xl:px-16 py-20 sm:py-28">
       <SectionEyebrow text="How I work" />
       <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black mb-12 sm:mb-16">
         <RevealLine text="Three rules I don't break." />
@@ -697,7 +791,16 @@ export const FALLBACK_SPEAKING_EVENTS: SpeakingEvent[] = [
     date: '2024-09-14',
     role: 'Speaker',
     description: 'A look at product design for low-bandwidth, high-context users — and why that constraint makes better products for everyone.',
-    photos: ['https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'],
+    // Full gallery/recording sample — the other fallback events keep a
+    // single photo, but this one demonstrates the recap modal's layout
+    // with a proper set of images and a recording link.
+    photos: [
+      'https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1400&q=80',
+      'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1400&q=80',
+      'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1400&q=80',
+    ],
+    videoLinks: ['https://www.youtube.com/watch?v=example-recording'],
   },
   {
     id: 'fallback-2',
@@ -830,10 +933,146 @@ function speakingEventToItem(event: SpeakingEvent): CommunityItem {
   };
 }
 
+// Simple structure, deliberately not the multi-step ContactModal pattern:
+// a big hero image, title/meta/description, the rest of the photo set,
+// any video clips, then a link to the recording — a recap, not a form.
+// Takes over the whole viewport (higher z-index than Navbar's fixed z-40,
+// plus a body scroll-lock) rather than floating as a centered panel like
+// ShowreelModal/ContactModal — the fullscreen takeover is what puts the
+// navbar out of view instead of leaving it visible around the edges.
+function EventRecapModal({
+  event,
+  isOpen,
+  onClose,
+}: {
+  event: SpeakingEvent;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const [heroImage, ...restImages] = event.photos ?? [];
+  const recordingLink = event.videoLinks?.[0] || event.eventLink;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+        className="fixed inset-0 z-[60] bg-neutral-950 text-white overflow-y-auto"
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close event recap"
+          className="fixed top-5 right-5 sm:top-8 sm:right-8 z-10 p-2.5 rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-white hover:text-black transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Large, captivating hero — the recap opens on the same photo
+            the card teased, just given the full width of the screen. */}
+        {heroImage && (
+          <div className="relative w-full h-[50vh] sm:h-[65vh] bg-neutral-900">
+            <img src={heroImage} alt={event.name} className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+            {event.role && (
+              <span
+                className="absolute bottom-6 left-6 sm:left-8 px-3 py-1.5 rounded-full text-black text-[11px] font-bold uppercase tracking-widest"
+                style={{ backgroundColor: SPEAKING_ACCENT }}
+              >
+                {event.role}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="max-w-4xl mx-auto p-6 sm:p-10 lg:py-14 flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h3 className="font-display font-medium uppercase text-4xl sm:text-6xl leading-[0.95]">
+              {event.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-white/60">
+              {formatEventDate(event.date) && <span>{formatEventDate(event.date)}</span>}
+              {formatEventDate(event.date) && event.location && <span aria-hidden="true">·</span>}
+              {event.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5" />
+                  {event.location}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {(event.description || event.topic) && (
+            <p className="text-base sm:text-lg leading-relaxed text-white/80 max-w-2xl">
+              {event.description || event.topic}
+            </p>
+          )}
+
+          {restImages.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {restImages.map((src, i) => (
+                <div key={src} className="relative aspect-[4/3] rounded-sm overflow-hidden bg-neutral-900">
+                  <img
+                    src={src}
+                    alt={`${event.name} photo ${i + 2}`}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {event.videoClips && event.videoClips.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              {event.videoClips.map((src) => (
+                <video key={src} src={src} controls className="w-full aspect-video rounded-sm bg-black" />
+              ))}
+            </div>
+          )}
+
+          {recordingLink && (
+            <CtaButton
+              label="Watch the recording"
+              href={recordingLink}
+              size="md"
+              variant="light"
+              className="w-fit mt-2"
+            />
+          )}
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 export function SpeakingEventCard({
   event,
   delay,
   variant = 'carousel',
+  isRecapOpen,
+  onOpenRecap,
+  onCloseRecap,
 }: {
   event: SpeakingEvent;
   delay: number;
@@ -841,15 +1080,36 @@ export function SpeakingEventCard({
    *  the About page; 'grid' drops the fixed width so it can stretch to fill
    *  a CSS grid cell on the full events listing instead. */
   variant?: 'carousel' | 'grid';
+  /** Recap-modal state lives with the caller, not the card, so a page
+   *  rendering many of these can know when any one of them is open (e.g.
+   *  to hide the navbar behind the fullscreen recap). */
+  isRecapOpen: boolean;
+  onOpenRecap: () => void;
+  onCloseRecap: () => void;
 }) {
   return (
-    // Unlike Works/Journal — where the reveal belongs to a single image —
-    // this card is one self-contained object (border, blurred backdrop,
-    // title, copy), so the entrance animation is on the whole card, not
-    // just the photo inside it. rounded-md matches the border radius the
-    // rest of the site's bordered cards use (PrinciplesSection), rather
-    // than a bespoke, rounder value.
+    <>
+    {/* Unlike Works/Journal — where the reveal belongs to a single image —
+        this card is one self-contained object (border, blurred backdrop,
+        title, copy), so the entrance animation is on the whole card, not
+        just the photo inside it. rounded-md matches the border radius the
+        rest of the site's bordered cards use (PrinciplesSection), rather
+        than a bespoke, rounder value. Clicking anywhere on the card opens
+        the recap modal — the "VIEW RECAP" cursor bubble (data-cursor/-text
+        below) is the only CTA affordance, there's no inline label on the
+        card face itself. */}
     <motion.div
+      role="button"
+      tabIndex={0}
+      onClick={onOpenRecap}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpenRecap();
+        }
+      }}
+      data-cursor="view"
+      data-cursor-text="VIEW RECAP"
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
@@ -858,7 +1118,7 @@ export function SpeakingEventCard({
       // — the photo and the description share this same budget via
       // flex-grow instead, so revealing the description on hover shrinks the
       // photo rather than pushing the card taller.
-      className={`group relative isolate flex flex-col gap-5 overflow-hidden rounded-md border border-white/10 p-6 sm:p-8 h-[440px] sm:h-[480px] lg:h-[500px] ${
+      className={`group relative isolate flex flex-col gap-5 overflow-hidden rounded-md border border-white/10 h-[440px] sm:h-[480px] lg:h-[700px] cursor-pointer ${
         variant === 'carousel' ? 'shrink-0 w-[82vw] sm:w-[380px] lg:w-[420px] snap-start' : 'w-full'
       }`}
     >
@@ -877,7 +1137,7 @@ export function SpeakingEventCard({
             className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-80"
           />
         )}
-        <div className="absolute inset-0 bg-white/20" />
+        <div className="absolute inset-0 bg-black/30" />
       </div>
 
      
@@ -909,13 +1169,13 @@ export function SpeakingEventCard({
           </span>
         )}
       </div>
-      <div className="shrink-0 flex flex-col gap-2">
+      <div className="shrink-0 flex flex-col gap-2 px-6 sm:px-8 ">
         {/* Paragraph (body) font, not font-display — reads as a name/label
             rather than a headline, echoing the old row layout's choice. */}
-        <h3 className="font-semibold text-md sm:text-lg uppercase leading-[0.95] tracking-tight text-white">
+        <h3 className="font-semibold text-md sm:text-lg uppercase leading-[0.95] tracking-tight text-white/80">
           {event.name}
         </h3>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-medium capitalize tracking-tight text-white">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-medium capitalize tracking-tight text-white/80">
           {formatEventDate(event.date) && <span>{formatEventDate(event.date)}</span>}
           {formatEventDate(event.date) && event.location && <span aria-hidden="true">·</span>}
           {event.location && (
@@ -933,26 +1193,17 @@ export function SpeakingEventCard({
           continuous motion. The photo above is flex-1, so it only gives up
           exactly what this row grows into. Same duration/easing as the
           photo's hover scale above so both move as one gesture. group-hover
-          AND group-focus-within so the card's own "View event" link tabbing
-          into focus reveals it too, not just a mouse hover. */}
-      <div className="shrink-0 grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]">
+          AND group-focus-within — the whole card is the focusable/hoverable
+          group now, not just a child link. */}
+      <div className="px-6 sm:px-8 pb-6 sm:pb-8 shrink-0 grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]">
         <p className="min-h-0 overflow-hidden text-sm text-white/90 leading-relaxed line-clamp-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 delay-150">
           {event.description || event.topic}
         </p>
       </div>
-
-      {event.eventLink && (
-        <a
-          href={event.eventLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shrink-0 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/70 hover:text-white transition-colors w-fit"
-        >
-          View event
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
-      )}
     </motion.div>
+
+    <EventRecapModal event={event} isOpen={isRecapOpen} onClose={onCloseRecap} />
+    </>
   );
 }
 
@@ -1012,11 +1263,11 @@ function bootcampStatToItem(stat: BootcampStat): CommunityItem {
 function CommunitySection({
   aboutPage,
   speakingEvents,
-  onOpenContact,
+  onOpenMentorship,
 }: {
   aboutPage: AboutPageContent | null;
   speakingEvents: SpeakingEvent[];
-  onOpenContact: () => void;
+  onOpenMentorship: () => void;
 }) {
   const mentorship = aboutPage?.mentorship;
   const bootcamp = aboutPage?.bootcamp;
@@ -1035,34 +1286,33 @@ function CommunitySection({
             items: speakingEvents.map(speakingEventToItem),
             title: (
               <div className="flex flex-col gap-4">
-                <SectionEyebrow text="Community Engagements" dark />
-                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
-                  <RevealLine text={aboutPage?.speakingSection?.eyebrowLabel || 'Speaking'} />
+                <SectionEyebrow text="Beyond the Work" dark />
+                <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={aboutPage?.speakingSection?.eyebrowLabel || 'Speak'} />
                 </h2>
               </div>
             ),
             details: (
               <div className="flex flex-col gap-6">
-                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
-                  {aboutPage?.speakingSection?.heading || 'Talks, panels, and rooms full of designers.'}
+                <p className="text-xl sm:text-2xl leading-snug opacity-80 max-w-md">
+                  {aboutPage?.speakingSection?.heading || "Sharing what I've learned along the way."}
                 </p>
                 <div className="overflow-hidden">
                   <motion.p
-                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    className="max-w-lg text-base sm:text-lg leading-relaxed opacity-70 font-medium"
                     initial={{ y: '30%', opacity: 0 }}
                     whileInView={{ y: '0%', opacity: 1 }}
                     viewport={{ once: true, amount: 0.3 }}
                     transition={{ duration: 0.7, ease: EASE }}
                   >
-                    From product conferences to intimate design meetups, this is where I show up in
-                    person — sharing what I&apos;ve learned building products across fintech, mobility, and
-                    beyond, and hearing from the room in return.
+                    Talks, panels, workshops, and conversations about product design, visual thinking, and
+                    the realities of building digital products.
                   </motion.p>
                 </div>
                 <CtaButton
-                  label="View all events"
+                  label="See where I've spoken"
                   href="/about/events"
-                  size="md"
+                  size="lg"
                   variant="light"
                   dataCursor="view"
                   dataCursorText="VIEW ALL"
@@ -1075,34 +1325,34 @@ function CommunitySection({
             items: testimonials.map(mentorshipTestimonialToItem),
             title: (
               <div className="flex flex-col gap-4">
-                <SectionEyebrow text="Community Engagements" dark />
-                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
-                  <RevealLine text={mentorship?.eyebrowLabel || 'Mentorship'} />
+                <SectionEyebrow text="Beyond the Work" dark />
+                <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={mentorship?.eyebrowLabel || 'Mentor'} />
                 </h2>
               </div>
             ),
             details: (
               <div className="flex flex-col gap-6">
-                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
-                  {mentorship?.heading || 'Helping designers find their direction.'}
+                <p className="text-xl sm:text-2xl leading-snug opacity-80 max-w-md">
+                  {mentorship?.heading || 'Helping designers find their next step.'}
                 </p>
                 <div className="overflow-hidden">
                   <motion.p
-                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    className="max-w-lg text-base sm:text-lg leading-relaxed opacity-70 font-medium"
                     initial={{ y: '30%', opacity: 0 }}
                     whileInView={{ y: '0%', opacity: 1 }}
                     viewport={{ once: true, amount: 0.3 }}
                     transition={{ duration: 0.7, ease: EASE }}
                   >
                     {mentorship?.description ||
-                      'I mentor emerging designers as they develop their skills, build stronger portfolios, understand product thinking, and navigate the next stage of their design careers. Sessions are one-on-one and built around whatever a designer actually needs next — a portfolio review before a big interview, a gut check on a difficult project, or just an honest second opinion.'}
+                      "I work with emerging designers on the things that don't always fit into a tutorial — finding their voice, strengthening their thinking, making sense of their portfolio, and navigating the industry with more confidence."}
                   </motion.p>
                 </div>
                 {mentorshipShowCta ? (
                   <CtaButton
                     label={mentorship?.ctaLabel || ''}
                     href={mentorship?.ctaLink}
-                    size="md"
+                    size="lg"
                     variant="light"
                     dataCursor="hover"
                     dataCursorText="CONNECT"
@@ -1110,12 +1360,12 @@ function CommunitySection({
                   />
                 ) : (
                   <CtaButton
-                    label="Get in touch"
-                    onClick={onOpenContact}
-                    size="md"
+                    label="Work with me"
+                    onClick={onOpenMentorship}
+                    size="lg"
                     variant="light"
                     dataCursor="hover"
-                    dataCursorText="CONNECT"
+                    dataCursorText="APPLY"
                     className="w-fit mt-4"
                   />
                 )}
@@ -1126,34 +1376,34 @@ function CommunitySection({
             items: stats.map(bootcampStatToItem),
             title: (
               <div className="flex flex-col gap-4">
-                <SectionEyebrow text="Community Engagements" dark />
-                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
-                  <RevealLine text={bootcamp?.eyebrowLabel || 'Bootcamp'} />
+                <SectionEyebrow text="Beyond the Work" dark />
+                <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={bootcamp?.eyebrowLabel || 'Build'} />
                 </h2>
               </div>
             ),
             details: (
               <div className="flex flex-col gap-6">
-                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
-                  {bootcamp?.heading || 'Our debut design bootcamp.'}
+                <p className="text-xl sm:text-2xl leading-snug opacity-80 max-w-md">
+                  {bootcamp?.heading || 'Creating spaces for designers to learn by doing.'}
                 </p>
                 <div className="overflow-hidden">
                   <motion.p
-                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    className="max-w-lg text-base sm:text-lg leading-relaxed opacity-70 font-medium"
                     initial={{ y: '30%', opacity: 0 }}
                     whileInView={{ y: '0%', opacity: 1 }}
                     viewport={{ once: true, amount: 0.3 }}
                     transition={{ duration: 0.7, ease: EASE }}
                   >
                     {bootcamp?.description ||
-                      "A hands-on, cohort-based program for designers looking to sharpen their craft and build real portfolio work — this is our first run, and we're sharing the progress as it happens. Each week pairs a live session with real project work, so every designer leaves the cohort with something they actually shipped, not just a certificate."}
+                      'Through the AODZN community and bootcamp, I create practical opportunities for designers to sharpen their craft, work on real problems, and leave with something they can actually put into the world.'}
                   </motion.p>
                 </div>
                 {bootcampShowCta ? (
                   <CtaButton
                     label={bootcamp?.ctaLabel || ''}
                     href={bootcamp?.ctaLink}
-                    size="md"
+                    size="lg"
                     variant="light"
                     dataCursor="hover"
                     dataCursorText="APPLY"
@@ -1161,12 +1411,13 @@ function CommunitySection({
                   />
                 ) : (
                   <CtaButton
-                    label="Get in touch"
-                    onClick={onOpenContact}
-                    size="md"
+                    label="Learn more"
+                    href="https://bootcamp.aodzn.com"
+                    target="_blank"
+                    size="lg"
                     variant="light"
-                    dataCursor="hover"
-                    dataCursorText="CONNECT"
+                    dataCursor="view"
+                    dataCursorText="VIEW"
                     className="w-fit mt-4"
                   />
                 )}
@@ -1180,7 +1431,7 @@ function CommunitySection({
           people or outcome claims are invented here. Rendered after the
           pinned stack, in normal scroll flow. */}
       {stories.length > 0 && (
-        <div className="px-8 xl:px-16 py-16 sm:py-20 flex flex-col gap-6">
+        <div className="px-5 xl:px-16 py-16 sm:py-20 flex flex-col gap-6">
           <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">Featured stories</span>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {stories.map((s, i) => (
@@ -1226,6 +1477,7 @@ export default function AboutView({
   speakingEvents,
 }: AboutViewProps) {
   const [contactOpen, setContactOpen] = useState(false);
+  const [mentorshipOpen, setMentorshipOpen] = useState(false);
   const speakingEventsToShow = speakingEvents.length ? speakingEvents : FALLBACK_SPEAKING_EVENTS;
 
   // Mirrors the page's own section headings rather than the homepage's
@@ -1260,7 +1512,7 @@ export default function AboutView({
       />
 
       <main className="relative z-10">
-        <div className="px-8 xl:px-16 pt-28 mb-8">
+        <div className="px-5 xl:px-16 pt-28 mb-8">
           <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500">
             <Link href="/" className="hover:text-black transition-colors">Home</Link>
             <span className="mx-2">/</span>
@@ -1274,7 +1526,9 @@ export default function AboutView({
         {/* Marquee hidden for now. */}
         <StorySection />
         <ServicesSection />
-        <CommunitySection aboutPage={aboutPage} speakingEvents={speakingEventsToShow} onOpenContact={() => setContactOpen(true)} />
+        <CommunitySection aboutPage={aboutPage} speakingEvents={speakingEventsToShow} onOpenMentorship={() => setMentorshipOpen(true)} />
+        {/* <BeyondScreenSection /> */}
+
       </main>
 
       <Footer siteSettings={siteSettings} footerCta={footerCta} onOpenContact={() => setContactOpen(true)} />
@@ -1285,6 +1539,8 @@ export default function AboutView({
         content={contactModalContent}
         projectContactEmail={siteSettings.projectContactEmail}
       />
+
+      <MentorshipModal isOpen={mentorshipOpen} onClose={() => setMentorshipOpen(false)} />
     </div>
   );
 }

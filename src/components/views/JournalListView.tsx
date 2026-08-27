@@ -52,7 +52,7 @@ export default function JournalListView({
         onOpenShowreel={() => {}}
       />
 
-      <main className="relative z-10 pt-28 pb-16 px-8 xl:px-16">
+      <main className="relative z-10 pt-28 pb-16 px-5 xl:px-16">
         <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500 mb-8">
           <Link href="/" className="hover:text-black transition-colors">Home</Link>
           <span className="mx-2">/</span>
@@ -60,7 +60,7 @@ export default function JournalListView({
         </nav>
 
         <div className="w-full text-center">
-          <h1 className="font-display font-medium text-7xl sm:text-9xl lg:text-[10rem] leading-[0.95] text-black">
+          <h1 className="font-display font-medium text-5xl sm:text-9xl lg:text-[10rem] leading-[0.95] text-black">
             <span className="block overflow-hidden">
               <motion.span
                 className="block"

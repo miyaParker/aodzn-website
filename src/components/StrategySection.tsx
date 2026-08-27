@@ -135,7 +135,12 @@ export default function StrategySection() {
               exit={{ opacity: 0, position: 'absolute', transition: { duration: EXIT_DURATION, ease: WORD_EASE } }}
               transition={{ duration: ENTER_DURATION, ease: WORD_EASE }}
               style={{ transformOrigin: '50% 100%' }}
-              className="font-display font-medium text-white text-9xl lg:text-[13rem] uppercase tracking-tight leading-none whitespace-nowrap"
+              // text-9xl (128px) in a 288px-wide (w-72) box was tight enough
+              // for "WHAT" to risk clipping against overflow-hidden on
+              // tablet — text-7xl gives real breathing room from sm up to
+              // lg, where the panel widens to 23rem and the font jumps back
+              // up to match.
+              className="font-display font-medium text-white text-7xl lg:text-[13rem] uppercase tracking-tight leading-none whitespace-nowrap"
             >
               {QUESTION_STARTS[activeIndex]}
             </motion.span>
@@ -167,8 +172,21 @@ export default function StrategySection() {
           >
             {/* Headline + description */}
             <div className="flex-1 flex flex-col justify-center gap-4 px-6 sm:px-10 py-10 sm:py-16">
-              <div className="flex flex-wrap items-center gap-3 relative w-max" aria-label={step.word}>
+              {/* w-max hugs the text so the Tag (absolute right-0) sits right
+                  at the word's own edge — but `width: max-content` sizes to
+                  the UNWRAPPED text by definition, so on mobile (long text,
+                  narrow viewport) it doesn't wrap, it just overflows off
+                  the edge of the screen instead. Forcing w-full below sm
+                  gives the h3 a real, viewport-constrained box to wrap
+                  inside; sm+ still hugs via w-max since desktop doesn't get
+                  the extra "WHO "/"WHY "/"WHAT " prefix pushing it that long. */}
+              <div className="relative w-full sm:w-max sm:max-w-full" aria-label={step.word}>
                 <h3 className="text-6xl sm:text-8xl lg:text-9xl font-display font-medium uppercase text-black leading-[0.95]">
+                  {/* The sticky sidebar (sm and up) supplies the interrogative
+                      that starts the sentence — on mobile, where that panel
+                      is hidden, each row has to spell out its own start or
+                      the question reads as a sentence fragment. */}
+                  <span className="sm:hidden">{QUESTION_STARTS[index]} </span>
                   {step.word}
                 </h3>
                 <Tag

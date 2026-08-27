@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
+import CustomCursor from '../CustomCursor';
 import { SpeakingEventCard, EASE } from './AboutView';
 import { HomePageContent, SiteSettings, SpeakingEvent } from '../../types';
 
@@ -22,12 +23,19 @@ interface EventsListViewProps {
 // preserve on a dedicated listing page.
 export default function EventsListView({ siteSettings, footerCta, contactModalContent, events }: EventsListViewProps) {
   const [contactOpen, setContactOpen] = useState(false);
+  // Only one event's recap can be open at a time — tracked here (rather
+  // than inside each card) so the navbar can be hidden behind it.
+  const [openRecapId, setOpenRecapId] = useState<string | null>(null);
 
   return (
     <div className="relative min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-black selection:text-white">
-      <Navbar siteSettings={siteSettings} onOpenContact={() => setContactOpen(true)} onOpenShowreel={() => {}} />
+      <CustomCursor />
 
-      <main className="relative z-10 pt-28 pb-16 px-8 xl:px-16">
+      {!openRecapId && (
+        <Navbar siteSettings={siteSettings} onOpenContact={() => setContactOpen(true)} onOpenShowreel={() => {}} />
+      )}
+
+      <main className="relative z-10 pt-28 pb-16 px-5 xl:px-16">
         <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500 mb-8">
           <Link href="/" className="hover:text-black transition-colors">Home</Link>
           <span className="mx-2">/</span>
@@ -63,7 +71,15 @@ export default function EventsListView({ siteSettings, footerCta, contactModalCo
 
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-14 w-full mx-auto">
           {events.map((event, i) => (
-            <SpeakingEventCard key={event.id} event={event} delay={(i % 2) * 0.06} variant="grid" />
+            <SpeakingEventCard
+              key={event.id}
+              event={event}
+              delay={(i % 2) * 0.06}
+              variant="grid"
+              isRecapOpen={openRecapId === event.id}
+              onOpenRecap={() => setOpenRecapId(event.id)}
+              onCloseRecap={() => setOpenRecapId(null)}
+            />
           ))}
 
           {events.length === 0 && (

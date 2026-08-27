@@ -47,7 +47,7 @@ export default function WorksView({ siteSettings, footerCta, contactModalContent
         onOpenShowreel={() => {}}
       />
 
-      <main className="relative z-10 pt-28 pb-16 px-8 xl:px-16">
+      <main className="relative z-10 pt-28 pb-16 px-5 xl:px-16">
         <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500 mb-8">
           <Link href="/" className="hover:text-black transition-colors">Home</Link>
           <span className="mx-2">/</span>

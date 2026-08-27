@@ -17,14 +17,14 @@ const FALLBACK_WORDS = ['AODZN'];
 function CyclingWord({ words, active }: { words: string[]; active: boolean }) {
   const [wordIndex, setWordIndex] = useState(0);
 
-  // mode="wait" runs exit (220ms) then enter (220ms) sequentially, so the
-  // interval must exceed that combined ~440ms or a new word arrives before
+  // mode="wait" runs exit (320ms) then enter (320ms) sequentially, so the
+  // interval must exceed that combined ~640ms or a new word arrives before
   // the previous swap finishes, permanently truncating the enter animation.
   useEffect(() => {
     if (!active) return;
     const timer = window.setInterval(() => {
       setWordIndex((i) => (i + 1) % words.length);
-    }, 600);
+    }, 1200);
     return () => window.clearInterval(timer);
   }, [active, words.length]);
 
@@ -38,7 +38,7 @@ function CyclingWord({ words, active }: { words: string[]; active: boolean }) {
           initial={{ y: '100%', opacity: 0 }}
           animate={{ y: '0%', opacity: 1 }}
           exit={{ y: '-100%', opacity: 0 }}
-          transition={{ duration: 0.22, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.32, ease: [0.76, 0, 0.24, 1] }}
           className="block font-display font-medium uppercase text-white leading-none"
         >
           {word}
@@ -51,14 +51,14 @@ function CyclingWord({ words, active }: { words: string[]; active: boolean }) {
 function ProgressBar({ progress }: { progress: number }) {
   return (
     <div className="mt-8 flex items-start gap-6 w-full">
-      <div className="flex-1 h-20 sm:h-40 bg-neutral-800 shrink-0 w-[120px]">
+      <div className="flex-1 h-16 sm:h-24 md:h-32 lg:h-40 bg-neutral-800 shrink-0">
         <motion.div
           className="h-full bg-white/80"
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         />
       </div>
-      <span className="font-display font-medium text-white text-3xl sm:text-[200px] tabular-nums my-0! py-0! leading-[1]!">
+      <span className="font-display font-medium text-white text-4xl sm:text-6xl md:text-8xl lg:text-[200px] tabular-nums my-0! py-0! leading-[1]!">
         {Math.round(progress)}%
       </span>
     </div>
@@ -164,15 +164,15 @@ export default function Loader({ content, onComplete }: LoaderProps) {
             {Array.from({ length: BG_ROWS }).map((_, row) => {
               const rowText = bgRowText(backgroundWords[row % backgroundWords.length]);
               return (
-                <div key={row} className="overflow-hidden shrink-0" style={{ height: '9vw', minHeight: 72 }}>
+                <div key={row} className="overflow-hidden shrink-0" style={{ height: 'clamp(56px, 9vw, 450px)' }}>
                   <motion.div
                     className="flex whitespace-nowrap font-display font-medium uppercase text-white/12 leading-none tracking-no"
                     style={{ fontSize: 'clamp(56px, 9vw, 450px)' }}
                     animate={{ x: row % 2 === 0 ? ['0%', '-50%'] : ['-50%', '0%'] }}
-                    transition={{ duration: row % 2 === 0 ? 5 : 20, ease: 'linear', repeat: Infinity }}
+                    transition={{ duration: row % 2 === 0 ? 3 : 20, ease: 'linear', repeat: Infinity }}
                   >
-                    <span className="pr-8 text-[180px]">{rowText}</span>
-                    <span className="pr-8 text-[180px]">{rowText}</span>
+                    <span className="pr-8">{rowText}</span>
+                    <span className="pr-8">{rowText}</span>
                   </motion.div>
                 </div>
               );

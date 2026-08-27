@@ -89,9 +89,9 @@ export function CommunityCard({ index, accent, title, details, items }: Communit
       style={{ backgroundColor: cardAccent.bg, color: cardAccent.text }}
       className="relative w-full h-full overflow-hidden flex flex-col"
     >
-      <div className="shrink-0 px-8 xl:px-16 pt-12 sm:pt-16">{title}</div>
+      <div className="shrink-0 px-5 xl:px-16 pt-12 sm:pt-16">{title}</div>
 
-      <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,auto)_1fr_1.2fr] gap-8 lg:gap-10 px-8 xl:px-16 py-10 sm:py-12">
+      <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(200px,auto)_1fr_1.2fr] gap-8 lg:gap-10 px-5 xl:px-16 pt-4 sm:pt-6 pb-10 sm:pb-12">
         <span aria-hidden="true" className="font-display font-bold text-7xl sm:text-8xl lg:text-9xl leading-none opacity-50 lg:self-start">
           {String(index).padStart(2, '0')}
         </span>

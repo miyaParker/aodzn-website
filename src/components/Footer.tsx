@@ -103,7 +103,7 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
           (not pure white) bg, condensed bold headline on the left, a short
           subtext + compact CTA pinned to the right at the same baseline as
           the headline's last line. */}
-      <section className="bg-[#eef2f1] text-black px-8 xl:px-16 py-24 sm:py-28 flex flex-col gap-3 sm:gap-4">
+      <section className="bg-[#eef2f1] text-black px-5 xl:px-16 py-24 sm:py-28 flex flex-col gap-3 sm:gap-4">
         <p className="text-sm sm:text-base text-neutral-600 font-medium overflow-hidden">
           <motion.span
             className="block"
@@ -112,11 +112,11 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
             viewport={{ once: true, amount: 0 }}
             transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
           >
-            Got a big problem to solve?
+            Have an idea worth shaping?
           </motion.span>
         </p>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 lg:gap-16">
           <h2
             ref={headingRef}
             className="text-7xl sm:text-9xl lg:text-[11rem] font-display font-medium uppercase leading-[0.85] text-black"
@@ -125,7 +125,7 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
             <span ref={highlightRef} className="block">{footerCta.headingHighlight}</span>
           </h2>
 
-          <div className="flex flex-col gap-6 max-w-xs shrink-0 lg:pb-2">
+          <div className="flex flex-col gap-6 max-w-xs shrink-0 md:pb-2">
             {footerCta.subtext && (
               <p className="text-sm sm:text-base text-neutral-600 font-medium leading-relaxed">{footerCta.subtext}</p>
             )}
@@ -143,8 +143,13 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
       {/* Footer proper — logo + nav row, wordmark, and legal/social bar.
           Dark theme (plain black — no gradient glow) so the logo mark and
           nav read the same monochrome way the rest of the footer does. */}
-      <footer className="bg-black text-white px-8 xl:px-16 pt-16 sm:pt-20 pb-6 flex flex-col gap-16 sm:gap-24">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-10 sm:gap-16">
+      <footer className="bg-black text-white px-5 xl:px-16 pt-16 sm:pt-20 pb-6 flex flex-col gap-16 sm:gap-24">
+        {/* lg:flex-row (not sm:) — the mission paragraph is shrink-0/max-w-md
+            and the link grid also goes 2-column at sm, so pairing them side
+            by side any earlier than lg leaves the tablet range squeezed
+            between a ~448px paragraph and a two-column link grid with
+            almost no room left. */}
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-10 lg:gap-16">
           {/* Short mission statement in place of a small logo mark — the
               giant wordmark further down already carries the brand, so
               this slot is free to say what AODZN is actually for. Sentence
@@ -157,7 +162,7 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
           {/* Menu / Community — two grouped columns, each with its own
               heading rather than one flat link list. Contact column hidden
               for now; Social lives down in the legal bar instead. */}
-          <div className="grid grid-cols-2 gap-x-10 sm:gap-x-16 lg:gap-x-24 gap-y-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 sm:gap-x-16 lg:gap-x-24 gap-y-10">
             <div className="flex flex-col gap-3">
               <FooterColumnLabel text={siteSettings.footerMenuColumnLabel} />
               {siteSettings.footerMenuLinks.map((item) => {
@@ -181,7 +186,7 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
                 only exist as cards inside the pinned community-stack
                 (id="community-stack"), so both land there for now. */}
             <div className="flex flex-col gap-3">
-              <FooterColumnLabel text="Community Engagements" />
+              <FooterColumnLabel text="Community" />
               <a
                 href="/about/events"
                 className="text-base sm:text-lg font-medium text-white/60 hover:text-white transition-colors"

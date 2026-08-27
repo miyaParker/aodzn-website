@@ -19,6 +19,25 @@ interface HeroProps {
 
 const WORD_EASE = [0.76, 0, 0.24, 1] as const;
 
+// The tagline + explore button row beneath the typography — pulled out so
+// it isn't just inline JSX in the middle of Hero's video/canvas plumbing.
+// mt-6 on mobile (it follows the mobile showreel video there) vs. md:mt-14
+// (it follows the word rows directly there, since the video is md:hidden)
+// is what keeps the gap above it consistent regardless of which sibling
+// actually precedes it at a given breakpoint.
+function HeroCta({ tagline, ctaLabel }: { tagline: string; ctaLabel: string }) {
+  return (
+    <div className="mt-6 md:mt-14 flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left justify-between gap-6">
+      <p className="text-sm sm:text-xl text-neutral-600 max-w-xl font-medium leading-[150%]">
+        {tagline}
+      </p>
+
+      {/* Big Explore Pill Button */}
+      <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 mx-auto sm:mx-0 sm:ml-auto" />
+    </div>
+  );
+}
+
 function RevealWord({ ready, delay, className, innerRef, children }: {
   ready: boolean;
   delay: number;
@@ -194,7 +213,7 @@ export default function Hero({
   return (
     <section
       id="home"
-      className="relative min-h-screen pt-28 pb-16 px-8 xl:px-16 flex flex-col justify-center overflow-hidden"
+      className="relative min-h-screen pt-28 pb-16 px-5 xl:px-16 flex flex-col justify-center overflow-hidden"
     >
       {/* Single source-of-truth video. Never shown directly — the two card
           canvases below repaint themselves from this element every frame,
@@ -213,13 +232,13 @@ export default function Hero({
       )}
       <div className="mx-auto w-full max-w-[1250px] @container">
       {/* Top Grid / Display Typography */}
-      <div className={`${ready ? 'justify-start' : 'justify-center'} relative w-full flex flex-row flex-nowrap items-stretch gap-y-8 md:gap-y-4 items-start`}>
+      <div className={`${ready ? 'justify-center md:justify-start' : 'justify-center'} relative w-full flex flex-row flex-nowrap items-stretch gap-y-8 md:gap-y-4 items-start`}>
         {/* SHAPE Word (Left) */}
         <motion.div layout transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }} className="md:col-span-6 md:shrink-0">
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[20vw] sm:text-[14vw] md:text-[min(21cqw,380px)] font-display font-medium text-black select-none"
+            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none"
           >
             {topWordLeft}{' '}
           </RevealWord>
@@ -241,7 +260,7 @@ export default function Hero({
           animate={{ flexGrow: ready ? 1 : 0 }}
           transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }}
           style={{ flexBasis: '0%', flexShrink: 1 }}
-          className="md:col-span-6 flex flex-col items-center ml-2"
+          className="hidden md:flex md:col-span-6 md:flex-col md:items-center ml-2"
         >
           <motion.div
             role="button"
@@ -271,7 +290,7 @@ export default function Hero({
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[20vw] sm:text-[14vw] md:text-[min(21cqw,380px)] font-display font-medium text-black select-none md:whitespace-nowrap"
+            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
           >
             {topWordRight}
           </RevealWord>
@@ -286,7 +305,7 @@ export default function Hero({
             hoverRotate={2}
             delay={1.7}
             visible={ready}
-            className="absolute bottom-[8%] right-[6%] sm:right-[10%]"
+            className="absolute -bottom-2 right-[2%] sm:bottom-[8%] sm:right-[10%]"
           >
             INTENTIONAL
           </Tag>
@@ -295,7 +314,7 @@ export default function Hero({
 
       {/* Middle Row: EX Word + Featured Embedded Video Showcase + PERIENCE Word */}
       <div className="relative mt-2 md:mt-[34px]">
-      <div className={`flex flex-row flex-nowrap items- gap-8 md:gap-x-0 ${ready ? 'justify-start' : 'justify-center'}`}>
+      <div className={`flex flex-row flex-nowrap items- gap-8 md:gap-x-0 ${ready ? 'justify-center md:justify-start' : 'justify-center'}`}>
         {/* EX Word (Left) */}
         {/* <div className="md:col-span-6 lg:shrink-0">
           <RevealWord
@@ -317,7 +336,7 @@ export default function Hero({
           animate={{ flexGrow: ready ? 1 : 0 }}
           transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }}
           style={{ flexBasis: '0%', flexShrink: 1, maxWidth: 'calc(80%)' }}
-          className="md:col-span-6 flex flex-col items-center"
+          className="hidden md:flex md:col-span-6 md:flex-col md:items-center"
         >
           <motion.div
             role="button"
@@ -351,7 +370,7 @@ export default function Hero({
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[20vw]  sm:text-[14vw] md:text-[min(21cqw,380px)] font-display font-medium text-black select-none md:whitespace-nowrap"
+            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
           >
             {bottomWord}
           </RevealWord>
@@ -368,7 +387,7 @@ export default function Hero({
             hoverRotate={-2}
             delay={1.7}
             visible={ready}
-            className="absolute bottom-[8%] left-[2%]"
+            className="absolute -bottom-2 left-[2%] sm:bottom-[8%]"
           >
             BY DESIGN
           </Tag>
@@ -388,20 +407,49 @@ export default function Hero({
               }
               transition={{ duration: 0.7, ease: WORD_EASE, delay: ready ? 1.7 : 0 }}
               whileHover={{ rotate: 4, scale: 1.08 }}
-              className="w-10 sm:w-16 md:w-20 lg:w-32 h-auto absolute z-5-top-30 -right-15 shrink-0 select-none cursor-default"
+              className="hidden sm:block sm:w-16 md:w-20 lg:w-32 h-auto absolute z-5-top-30 -right-6 md:-right-10 lg:-right-15 shrink-0 select-none cursor-default"
             />
           )}
         </motion.div>
       </div>
 
-      <div className="mt-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <p className="text-sm sm:text-xl text-neutral-600 max-w-xl font-medium leading-[150%]">
-          {tagline}
-        </p>
+      {/* Mobile showreel — desktop weaves the video into two synced canvas
+          cards inside the typography; that split-screen effect doesn't
+          translate to mobile, so show one plain video with a play button
+          instead, sitting above the tagline/CTA row. */}
+      {video && (
+        <motion.div
+          role="button"
+          tabIndex={0}
+          aria-label="Play showreel"
+          onClick={onOpenShowreel}
+          onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenShowreel(); } }}
+          initial={{ opacity: 0, y: 24 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+          transition={{ duration: 0.9, ease: WORD_EASE, delay: ready ? 1.7 : 0 }}
+          className="md:hidden relative mt-14 w-full aspect-16/10 overflow-hidden rounded-sm bg-neutral-200 cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        >
+          <video
+            src={video}
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="metadata"
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/10 group-active:bg-black/20 transition-colors">
+            <span className="flex items-center justify-center w-16 h-16 rounded-full bg-white/90 group-active:scale-95 transition-transform">
+              <svg viewBox="0 0 24 24" className="w-6 h-6 ml-1 fill-black" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </span>
+        </motion.div>
+      )}
 
-        {/* Big Explore Pill Button */}
-        <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 ml-auto" />
-      </div>
+      <HeroCta tagline={tagline} ctaLabel={ctaLabel} />
       </div>
       </div>
     </section>

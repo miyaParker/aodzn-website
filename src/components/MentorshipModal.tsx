@@ -1,0 +1,363 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { X, Send, CheckCircle2, ChevronLeft, ArrowRight, Check } from 'lucide-react';
+import { createRipple } from '../lib/animations';
+
+const EASE = [0.76, 0, 0.24, 1] as const;
+
+interface MentorshipModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+// Same four-step, one-question-per-screen shape as ContactModal — kept as
+// a separate modal (rather than another ContactModal project type) since
+// the questions it needs (where someone is in their journey, why they want
+// mentorship) don't fit the general contact form at all.
+const STEPS = ['progress', 'details', 'message', 'summary'] as const;
+type Step = (typeof STEPS)[number];
+
+const PROGRESS_OPTIONS = [
+  'Just starting out',
+  'Early career (0–2 years)',
+  'Mid-level (2–5 years)',
+  'Experienced, exploring a shift',
+];
+
+function ChoiceRow({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full flex items-center gap-4 p-5 sm:p-6 rounded-lg text-left transition-all border ${
+        active ? 'bg-white/10 border-white/30' : 'bg-white/5 border-white/10 hover:border-white/20'
+      }`}
+    >
+      <span
+        className={`shrink-0 w-5 h-5 rounded-sm border flex items-center justify-center transition-colors ${
+          active ? 'bg-white border-transparent' : 'border-white/30'
+        }`}
+      >
+        {active && <Check className="w-3.5 h-3.5 text-black" strokeWidth={3} />}
+      </span>
+      <span className="text-sm sm:text-base font-bold uppercase tracking-wide text-white">{label}</span>
+    </button>
+  );
+}
+
+function SummaryRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <div className="w-full flex items-start justify-between gap-4 p-5 rounded-lg bg-white/5 border border-white/10">
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold uppercase text-white/40">{label}</p>
+        <p className="text-sm sm:text-base font-medium text-white mt-1 break-words">{value || '—'}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-white/50 hover:text-white transition-colors"
+      >
+        Edit
+      </button>
+    </div>
+  );
+}
+
+export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProps) {
+  const [formData, setFormData] = useState({
+    progress: '',
+    name: '',
+    email: '',
+    portfolio: '',
+    message: '',
+  });
+
+  const [stepIndex, setStepIndex] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setStepIndex(0);
+  }, [isOpen]);
+
+  const step: Step = STEPS[stepIndex];
+  const isFirstStep = stepIndex === 0;
+  const isLastStep = stepIndex === STEPS.length - 1;
+
+  const isValidEmail = /\S+@\S+\.\S+/.test(formData.email);
+  const canAdvance =
+    step === 'progress' ? Boolean(formData.progress) :
+    step === 'details' ? formData.name.trim() !== '' && isValidEmail :
+    step === 'message' ? formData.message.trim() !== '' :
+    true;
+
+  const goNext = () => {
+    if (!canAdvance || isLastStep) return;
+    setStepIndex((i) => i + 1);
+  };
+
+  const goBack = () => {
+    if (isFirstStep) return;
+    setStepIndex((i) => i - 1);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canAdvance) return;
+    setSubmitted(true);
+    setTimeout(() => {
+      setSubmitted(false);
+      onClose();
+    }, 6000);
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.button
+          key="mentorship-scrim"
+          aria-label="Close Mentorship Modal"
+          onClick={onClose}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="fixed inset-0 z-50 bg-black/10 backdrop-blur-md cursor-default"
+        />
+      )}
+
+      {isOpen && (
+      <motion.div
+        key="mentorship-panel"
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 24 }}
+        transition={{ duration: 0.45, ease: EASE }}
+        className="fixed z-50 top-24 sm:top-28 right-4 sm:right-6 bottom-4 sm:bottom-6 w-[calc(100%-2rem)] sm:w-[420px] lg:w-[460px] rounded-2xl sm:rounded-3xl bg-black text-white shadow-2xl overflow-hidden"
+      >
+        <motion.div
+          onClick={(e) => e.stopPropagation()}
+          className="relative h-full flex flex-col p-6 sm:p-8 lg:p-10"
+        >
+          <button
+            onClick={onClose}
+            className="absolute top-6 right-6 p-2.5 rounded-full bg-white/10 text-white hover:bg-white hover:text-black transition-colors"
+            aria-label="Close Mentorship Modal"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {submitted ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
+              <div className="w-16 h-16 rounded-full bg-[#04a3cc]/20 text-[#04a3cc] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-10 h-10" />
+              </div>
+              <h3 className="font-display font-medium uppercase text-4xl sm:text-5xl leading-tight text-white">
+                Application received.
+              </h3>
+              <p className="text-sm text-white/60 font-medium max-w-md mx-auto">
+                Thanks, {formData.name || 'friend'} — I read every application myself and reach out
+                when there's a fit.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="h-full flex flex-col">
+              <div className="shrink-0 flex gap-2 pr-10 mb-8">
+                {STEPS.map((s, i) => (
+                  <div key={s} className="h-2 flex-1 rounded-full bg-white/10 overflow-hidden">
+                    <motion.div
+                      className="h-full bg-white"
+                      initial={false}
+                      animate={{ width: i <= stepIndex ? '100%' : '0%' }}
+                      transition={{ duration: 0.35, ease: EASE }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto -mr-2 pr-2">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  className="space-y-8"
+                >
+                  {step === 'progress' && (
+                    <div className="space-y-4">
+                      <h3 className="font-display font-medium uppercase text-4xl sm:text-5xl leading-tight text-white">
+                        Let&apos;s get you mentored.
+                      </h3>
+                      <div className="space-y-4">
+                        <p className="font-sans text-lg sm:text-xl text-white/70">
+                          Where are you in your design journey right now?
+                        </p>
+                        <div className="space-y-3 sm:space-y-4">
+                          {PROGRESS_OPTIONS.map((option) => (
+                            <ChoiceRow
+                              key={option}
+                              label={option}
+                              active={formData.progress === option}
+                              onClick={() => setFormData({ ...formData, progress: option })}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 'details' && (
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-bold uppercase text-white/40">Name</label>
+                        <input
+                          type="text"
+                          required
+                          autoFocus
+                          placeholder="Your full name"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (formData.name.trim() !== '') goNext();
+                            }
+                          }}
+                          className="w-full px-4 py-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white text-sm font-medium"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-bold uppercase text-white/40">Email</label>
+                        <input
+                          type="email"
+                          required
+                          placeholder="you@example.com"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (canAdvance) goNext();
+                            }
+                          }}
+                          className="w-full px-4 py-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white text-sm font-medium"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-bold uppercase text-white/40">
+                          Portfolio / LinkedIn
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. link to your work"
+                          value={formData.portfolio}
+                          onChange={(e) => setFormData({ ...formData, portfolio: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (canAdvance) goNext();
+                            }
+                          }}
+                          className="w-full px-4 py-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white text-sm font-medium"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 'message' && (
+                    <div className="space-y-2">
+                      <label className="text-[11px] font-bold uppercase text-white/40">
+                        Why do you want AODZN to mentor you?
+                      </label>
+                      <textarea
+                        rows={8}
+                        required
+                        autoFocus
+                        placeholder="What are you working on, and what would you want out of mentorship?"
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        className="w-full px-4 py-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white text-sm font-medium resize-none"
+                      />
+                    </div>
+                  )}
+
+                  {step === 'summary' && (
+                    <div className="space-y-4">
+                      <p className="font-sans text-lg sm:text-xl text-white/70">
+                        Review your application
+                      </p>
+                      <div className="space-y-3">
+                        <SummaryRow label="Where you are" value={formData.progress} onEdit={() => setStepIndex(0)} />
+                        <SummaryRow label="Name" value={formData.name} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label="Email" value={formData.email} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label="Portfolio / LinkedIn" value={formData.portfolio} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label="Why mentorship" value={formData.message} onEdit={() => setStepIndex(2)} />
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+              </div>
+
+              <div className="shrink-0 flex items-center justify-between gap-4 border-t border-white/10 pt-6 mt-6">
+                {isFirstStep ? (
+                  <span />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Back
+                  </button>
+                )}
+
+                {isLastStep ? (
+                  <button
+                    key="submit-btn"
+                    type="submit"
+                    disabled={!canAdvance}
+                    onClick={(e) => canAdvance && createRipple(e)}
+                    className="py-4 sm:py-5 px-8 sm:px-10 rounded-lg bg-white text-black text-sm font-bold uppercase tracking-wide hover:bg-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 ripple-container"
+                  >
+                    <span>Send application</span>
+                    <Send className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    key="next-btn"
+                    type="button"
+                    disabled={!canAdvance}
+                    onClick={(e) => {
+                      createRipple(e);
+                      goNext();
+                    }}
+                    className="py-4 sm:py-5 px-8 sm:px-10 rounded-lg bg-white text-black text-sm font-bold uppercase tracking-wide hover:bg-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 ripple-container"
+                  >
+                    <span>Next</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+        </motion.div>
+      </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
