@@ -76,7 +76,7 @@ function SectionHeading() {
           viewport={{ once: true, amount: 0 }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          The work is ours.
+          The work is mine.
         </motion.span>
       </span>
       <span className="block overflow-hidden">

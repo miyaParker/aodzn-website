@@ -137,7 +137,7 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
           <div className="col-span-8 h-full relative overflow-hidden">
             <motion.div style={{ y: filmstripY }} className="flex flex-col">
               <div ref={introRef} className="w-full py-16">
-                <p className="text-xl sm:text-2xl xl:text-3xl text-neutral-600 leading-[140%] tracking-tight max-w-3xl">
+                <p className="font-medium text-xl sm:text-2xl xl:text-3xl text-neutral-600 leading-[140%] tracking-tight max-w-3xl">
                   {content.introText}
                 </p>
               </div>

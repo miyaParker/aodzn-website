@@ -1,17 +1,35 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, MotionValue, useScroll, useTransform } from 'motion/react';
 import Link from 'next/link';
-import { Rocket, Target, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, MapPin, Rocket, Target, TrendingUp } from 'lucide-react';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
+import GrowRevealCard from '../GrowRevealCard';
 import Tag from '../Tag';
-import { animateSplitText, applyMagneticEffect } from '../../lib/animations';
-import { HomePageContent, SiteSettings } from '../../types';
+import CtaButton from '../CtaButton';
+import CustomCursor from '../CustomCursor';
+import { applyMagneticEffect } from '../../lib/animations';
+import { CommunityItem, CommunityStack } from '../CommunityCarousel';
+import { AboutPageContent, BootcampStat, HomePageContent, MentorshipStat, MentorshipTestimonial, SiteSettings, SpeakingEvent } from '../../types';
 
-const EASE = [0.76, 0, 0.24, 1] as const;
+export const EASE = [0.76, 0, 0.24, 1] as const;
+
+// The rest are still Unsplash placeholders — swap for real photos once
+// available. Every image is the same height; the staggered look comes from
+// each one's own top margin, not from varying box heights, so the row reads
+// as a shuffled photo wall. `position` overrides the default center crop for
+// object-cover, for images where the subject isn't centered in frame.
+const GALLERY_IMAGES = [
+  { src: '/abdul.jpeg', alt: 'Abdul', offset: 'mt-0', position: 'center 68%' },
+  { src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80', alt: 'Group portrait', offset: 'mt-16 sm:mt-20' },
+  { src: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80', alt: 'Creative studio work', offset: 'mt-6 sm:mt-8' },
+  { src: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=800&q=80', alt: 'Workspace flat lay', offset: 'mt-20 sm:mt-24' },
+  { src: 'https://images.unsplash.com/photo-1541746972996-4e0b0f43e02a?auto=format&fit=crop&w=800&q=80', alt: 'Portrait, candid', offset: 'mt-2 sm:mt-3' },
+  { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80', alt: 'Candid smile', offset: 'mt-12 sm:mt-14' },
+];
 
 const MARQUEE_WORDS = [
   'PRODUCT DESIGN',
@@ -23,18 +41,31 @@ const MARQUEE_WORDS = [
   'CREATIVE DIRECTION',
 ];
 
-const STATS = [
-  { value: 10, decimals: 0, suffix: '+', label: 'Years shaping products', accent: '#04a3cc', bg: '#f2fafc' },
-  { value: 40, decimals: 0, suffix: '+', label: 'Products shipped', accent: '#A5CD04', bg: '#e6f6fa' },
-  { value: 15, decimals: 0, suffix: '+', label: 'Countries reached', accent: '#f59e0b', bg: '#f2fafc' },
-  { value: 5, decimals: 1, suffix: '', label: 'Average client rating', accent: '#f472b6', bg: '#e6f6fa' },
-];
-
-const SKILLS = [
-  { title: 'Product Design', items: ['UX Strategy', 'Interaction Design', 'Design Systems', 'Prototyping'], accent: '#04a3cc' },
-  { title: 'Brand & Identity', items: ['Visual Identity', 'Art Direction', 'Typography', 'Packaging'], accent: '#A5CD04' },
-  { title: 'Motion & Craft', items: ['Micro-interactions', 'Motion Design', '3D & WebGL', 'Storytelling'], accent: '#f59e0b' },
-  { title: 'Tools', items: ['Figma', 'Framer', 'Webflow', 'After Effects'], accent: '#f472b6' },
+// Free Unsplash placeholders (same convention as GALLERY_IMAGES/
+// FALLBACK_SPEAKING_EVENTS above) — shown only behind whichever card is
+// active, under a dark scrim so the white title/description stay legible.
+const SERVICES = [
+  {
+    number: '01',
+    name: 'Product Design',
+    description:
+      'From zero-to-one builds to mature platforms, I design interfaces that hold up under real use — not just first impressions.',
+    image: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=1200&q=80',
+  },
+  {
+    number: '02',
+    name: 'Brand & Identity',
+    description:
+      'Visual language, art direction, and typography that carry a product beyond its first release — and still make sense on version ten.',
+    image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
+  },
+  {
+    number: '03',
+    name: 'Motion & Craft',
+    description:
+      'Micro-interactions, transitions, and small moments of delight — used sparingly enough that they still mean something.',
+    image: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=1200&q=80',
+  },
 ];
 
 const JOURNEY = [
@@ -109,7 +140,7 @@ function Magnetic({ children, className }: { children: React.ReactNode; classNam
   );
 }
 
-function SectionEyebrow({ text, dark = false }: { text: string; dark?: boolean }) {
+export function SectionEyebrow({ text, dark = false }: { text: string; dark?: boolean }) {
   return (
     <p className={`text-sm font-bold uppercase tracking-wider overflow-hidden mb-3 ${dark ? 'text-white/50' : 'text-neutral-500'}`}>
       <motion.span
@@ -125,7 +156,7 @@ function SectionEyebrow({ text, dark = false }: { text: string; dark?: boolean }
   );
 }
 
-function RevealLine({ text, delay = 0 }: { text: string; delay?: number }) {
+export function RevealLine({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
     <span className="block overflow-hidden">
       <motion.span
@@ -141,77 +172,14 @@ function RevealLine({ text, delay = 0 }: { text: string; delay?: number }) {
   );
 }
 
-// Character-by-character stagger with a bounce ease — a rowdier alternative
-// to RevealLine's single swipe-up, reserved for one headline so it reads as
-// a deliberate flourish rather than the default treatment everywhere.
-function SplitHeading({ text, className }: { text: string; className: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    animateSplitText(ref.current, { scrollTrigger: true });
-  }, []);
-
+// Mirrors the journal page's hero exactly: centered, breadcrumb-led, the
+// same size tokens (text-7xl/9xl/10rem, natural case, no uppercase forcing),
+// with `animate` (not `whileInView`) since it's the first thing on the page.
+function AboutHero() {
   return (
-    <h2 ref={ref} className={className}>
-      {text}
-    </h2>
-  );
-}
-
-// Counts up from 0 once the number scrolls into view, rather than on mount —
-// firing on mount would burn the animation before anyone's scrolled far
-// enough to see it.
-function CountUp({ target, decimals = 0, duration = 1.4 }: { target: number; decimals?: number; duration?: number }) {
-  const [value, setValue] = useState(0);
-  const [started, setStarted] = useState(false);
-
-  useEffect(() => {
-    if (!started) return;
-    const start = performance.now();
-    let raf: number;
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / (duration * 1000), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(target * eased);
-      if (progress < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started, target, duration]);
-
-  return (
-    <motion.span onViewportEnter={() => setStarted(true)} viewport={{ once: true, amount: 0.6 }}>
-      {value.toFixed(decimals)}
-    </motion.span>
-  );
-}
-
-function AboutHero({ availabilityBadgeText }: { availabilityBadgeText: string }) {
-  return (
-    <section className="relative min-h-[85vh] pb-16 sm:pb-20 px-8 xl:px-16 flex flex-col justify-center overflow-hidden">
-      <motion.p
-        aria-hidden="true"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, ease: EASE }}
-        className="pointer-events-none select-none absolute top-10 sm:top-0 left-1/2 -translate-x-1/2 whitespace-nowrap font-display font-medium uppercase text-[30vw] leading-none text-black/[0.035]"
-      >
-        Abdul Azees
-      </motion.p>
-
-      <div className="relative z-10 flex flex-col items-start gap-6">
-        <p className="text-xs sm:text-sm font-bold uppercase tracking-widest text-neutral-500 overflow-hidden">
-          <motion.span
-            className="block"
-            initial={{ y: '100%', opacity: 0 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.7, ease: EASE }}
-          >
-            Creative Product Designer — Lagos, NG
-          </motion.span>
-        </p>
-
-        <h1 className="font-display font-medium text-[16vw] sm:text-[11vw] lg:text-[9vw] leading-[0.85] uppercase text-black">
+    <section className="relative px-8 xl:px-16 pb-16 sm:pb-20 overflow-hidden">
+      <div className="w-full text-center">
+        <h1 className="font-display font-medium text-7xl sm:text-9xl lg:text-[10rem] leading-[0.95] text-black">
           <span className="block overflow-hidden">
             <motion.span
               className="block"
@@ -219,7 +187,7 @@ function AboutHero({ availabilityBadgeText }: { availabilityBadgeText: string })
               animate={{ y: '0%', opacity: 1 }}
               transition={{ duration: 0.9, ease: EASE }}
             >
-              Abdul
+              Design that earns
             </motion.span>
           </span>
           <span className="block overflow-hidden">
@@ -229,52 +197,81 @@ function AboutHero({ availabilityBadgeText }: { availabilityBadgeText: string })
               animate={{ y: '0%', opacity: 1 }}
               transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
             >
-              Azees
+              its keep.
             </motion.span>
           </span>
         </h1>
 
-        <Magnetic>
-          <motion.span
-            initial={{ opacity: 0, scale: 0.6, rotate: -16 }}
-            animate={{ opacity: 1, scale: 1, rotate: -6 }}
-            transition={{ duration: 0.7, ease: EASE, delay: 0.4 }}
-            whileHover={{ rotate: 2, scale: 1.08 }}
-            className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-sm bg-[#A5CD04] text-black font-display font-bold text-sm sm:text-lg uppercase select-none cursor-default"
+        <div className="mt-8 max-w-xl mx-auto overflow-hidden">
+          <motion.p
+            className="text-base sm:text-lg text-neutral-600 font-medium leading-relaxed"
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
           >
-            <span className="w-2 h-2 rounded-full bg-black animate-pulse-subtle" />
-            {availabilityBadgeText}
-          </motion.span>
-        </Magnetic>
-
-        <p className="max-w-xl text-base sm:text-lg text-neutral-600 font-medium leading-relaxed">
-          Ten-plus years turning ambiguous problems into products people actually enjoy using —
-          equal parts strategy, pixels, and a stubborn refusal to ship anything boring.
-        </p>
-      </div>
-
-      <Magnetic className="absolute right-8 xl:right-16 bottom-4 sm:bottom-10 hidden md:block">
-        <div className="relative w-36 h-36 lg:w-48 lg:h-48 flex items-center justify-center">
-          <motion.svg
-            viewBox="0 0 200 200"
-            className="absolute inset-0 w-full h-full"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-          >
-            <defs>
-              <path id="about-badge-circle" d="M 100,100 m -85,0 a 85,85 0 1,1 170,0 a 85,85 0 1,1 -170,0" />
-            </defs>
-            <text fill="#111111" fontSize="13" fontWeight={700} letterSpacing="3">
-              <textPath href="#about-badge-circle">
-                AVAILABLE FOR NEW WORK &#8226; AVAILABLE FOR NEW WORK &#8226;
-              </textPath>
-            </text>
-          </motion.svg>
-          <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-full bg-black flex items-center justify-center">
-            <span className="font-display font-medium text-white text-2xl lg:text-3xl uppercase">AA</span>
-          </div>
+            Ten-plus years turning ambiguous problems into products people actually use — and
+            results the business can point to. Equal parts strategy, pixels, and a stubborn
+            refusal to ship anything boring.
+          </motion.p>
         </div>
-      </Magnetic>
+      </div>
+    </section>
+  );
+}
+
+// Staggered as variants off the row's own intersection, rather than each
+// image watching the viewport individually — with `offset` pushing some
+// images down by as much as mt-24, a tall/low image's own bounding box can
+// cross the 30%-visible threshold much later than its neighbors, which read
+// as that image being "missing" until extra scrolling. Checking the row as
+// a whole (its bounding box is the union of every image) is what one image's
+// offset can't skew.
+const galleryRowVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } },
+};
+const galleryItemVariants = {
+  hidden: { opacity: 0, y: 48 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+};
+
+// Not pinned/scroll-jacked like the journey track further down the page —
+// this section just flows in normal scroll, with the row drifting rightward
+// as it passes through the viewport (scroll progress mapped straight to x).
+function IntroGallery() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const x = useTransform(scrollYProgress, [0, 1], ['-10%', '10%']);
+
+  return (
+    <section ref={sectionRef} className="relative w-full overflow-hidden bg-white py-10 sm:py-14">
+      <motion.div
+        style={{ x }}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={galleryRowVariants}
+        className="flex items-start gap-3 sm:gap-5 px-8 xl:px-16 will-change-transform"
+      >
+        {GALLERY_IMAGES.map((img) => (
+          <motion.div
+            key={img.src}
+            variants={galleryItemVariants}
+            className={`shrink-0 w-36 sm:w-52 lg:w-64 h-64 sm:h-80 lg:h-[26rem] ${img.offset} overflow-hidden rounded-sm bg-neutral-100`}
+          >
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              className="w-full h-full object-cover"
+              style={img.position ? { objectPosition: img.position } : undefined}
+            />
+          </motion.div>
+        ))}
+      </motion.div>
     </section>
   );
 }
@@ -302,112 +299,106 @@ function SkillsMarquee({ words }: { words: string[] }) {
   );
 }
 
-function StatsRow() {
+// Each word starts dim and brightens to its resting color (black, or
+// neutral-500 for the de-emphasized phrases) as the paragraph scrolls
+// through view — a progress-driven reveal rather than the single
+// whileInView fade used elsewhere on this page.
+const STORY_TOKENS: { text: string; dim?: boolean }[] = [
+  ...'I started as a'.split(' ').map((text) => ({ text })),
+  ...'brand designer,'.split(' ').map((text) => ({ text, dim: true })),
+  ...'then moved into product — from how things look to how they work. Today I bring both together: the'
+    .split(' ')
+    .map((text) => ({ text })),
+  ...'visual instinct'.split(' ').map((text) => ({ text, dim: true })),
+  ...'of a brand designer and the'.split(' ').map((text) => ({ text })),
+  ...'problem-solving mindset'.split(' ').map((text) => ({ text, dim: true })),
+  ..."of a product designer."
+    .split(' ')
+    .map((text) => ({ text })),
+];
+
+// Same floating-sticker treatment as the old bio section's tags — scattered
+// around the text rather than in a fixed column, so positions are just
+// loose corner/edge percentages instead of a tight grid.
+// Anchored to the paragraph block's own corners/edges, then pushed out by a
+// percentage of each tag's own size (not the parent's) — that keeps them
+// clear of the text regardless of how many lines it wraps to, rather than
+// the fixed percent-of-parent offsets that put them mid-sentence before.
+// Pale tints of the site's own accent hues (#04a3cc, #f59e0b, #A5CD04) —
+// same convention SERVICES uses above — rather than the full-saturation
+// colors, so the stickers read as soft accents next to the black text.
+const STORY_TAGS = [
+  { word: 'STRATEGY', bg: '#04a3cc', color: '#FFFFFF', corner: 'top-0 left-0 -translate-x-[35%] -translate-y-[35%]' },
+  { word: 'PROTOTYPES', bg: '#f59e0b', color: '#111111', corner: 'top-0 right-0 translate-x-[30%] -translate-y-[20%]' },
+  { word: 'PIXELS', bg: '#A5CD04', color: '#111111', corner: 'bottom-0 left-0 -translate-x-[30%] translate-y-[25%]' },
+];
+
+function StoryWord({
+  text,
+  dim,
+  progress,
+  range,
+}: {
+  text: string;
+  dim: boolean;
+  progress: MotionValue<number>;
+  range: [number, number];
+}) {
+  const opacity = useTransform(progress, range, [0.15, 1]);
   return (
-    <section className="px-8 xl:px-16 py-16 sm:py-20 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-      {STATS.map((stat, i) => (
-        <motion.div
-          key={stat.label}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.7, ease: EASE, delay: i * 0.08 }}
-          whileHover={{ y: -6, rotate: i % 2 === 0 ? -1.5 : 1.5 }}
-          style={{ backgroundColor: stat.bg }}
-          className="relative flex flex-col gap-2 p-6 sm:p-8 rounded-md border border-black/10"
+    <motion.span style={{ opacity }} className={dim ? 'text-neutral-500' : 'text-black'}>
+      {text}
+    </motion.span>
+  );
+}
+
+function StorySection() {
+  const paragraphRef = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: paragraphRef,
+    offset: ['start 0.9', 'start 0.3'],
+  });
+
+  return (
+    <section id="story" className="px-8 xl:px-16 py-20 sm:py-28">
+      <div className="relative flex flex-col items-center text-center max-w-4xl mx-auto gap-6">
+        <SectionEyebrow text="About Abdul" />
+        <h2 className="sr-only">Long before product, there was brand.</h2>
+
+        <p
+          ref={paragraphRef}
+          className="font-display font-medium text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.1] flex flex-wrap justify-center gap-x-2.5 gap-y-1"
         >
-          <span className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl text-black leading-none">
-            <CountUp target={stat.value} decimals={stat.decimals} />
-            {stat.suffix}
-          </span>
-          <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-neutral-500">{stat.label}</span>
-          <span aria-hidden="true" className="absolute top-4 right-4 w-2.5 h-2.5 rounded-full" style={{ backgroundColor: stat.accent }} />
-        </motion.div>
-      ))}
-    </section>
-  );
-}
+          {STORY_TOKENS.map((token, i) => (
+            <StoryWord
+              key={i}
+              text={token.text}
+              dim={!!token.dim}
+              progress={scrollYProgress}
+              range={[i / STORY_TOKENS.length, (i + 1) / STORY_TOKENS.length]}
+            />
+          ))}
+        </p>
 
-const BIO_LINES = [
-  "I'm Abdul — a Lagos-based product designer obsessed with the gap between a good idea and a product people can't stop using.",
-  "My background spans fintech, mobility, and health-tech, which means I've designed for users with very little patience and even less bandwidth.",
-  "I care less about how a screen looks in a deck and more about whether someone can actually get what they came for — fast, and without a support ticket.",
-];
-
-const BIO_TAGS = [
-  { word: 'STRATEGY', bg: '#04a3cc', color: '#FFFFFF', top: '2%', left: '8%' },
-  { word: 'PROTOTYPES', bg: '#f59e0b', color: '#111111', top: '18%', left: '54%' },
-  { word: 'PIXELS', bg: '#A5CD04', color: '#111111', top: '42%', left: '6%' },
-  { word: 'CRAFT', bg: '#10b981', color: '#FFFFFF', top: '58%', left: '56%' },
-  { word: 'PEOPLE', bg: '#f472b6', color: '#FFFFFF', top: '80%', left: '20%' },
-];
-
-// A loose hand-drawn line threading through the tags — framer's `pathLength`
-// draws it on scroll-in rather than fighting with manual stroke-dasharray math.
-function BioSquiggle() {
-  return (
-    <motion.svg
-      aria-hidden="true"
-      viewBox="0 0 200 300"
-      preserveAspectRatio="none"
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      fill="none"
-    >
-      <motion.path
-        d="M 30 15 C 90 45, 150 35, 165 90 S 60 150, 45 195 S 160 230, 150 280"
-        stroke="#111111"
-        strokeOpacity={0.15}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        whileInView={{ pathLength: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 1.6, ease: EASE }}
-      />
-    </motion.svg>
-  );
-}
-
-function BioSection() {
-  return (
-    <section className="px-8 xl:px-16 py-20 sm:py-28 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
-      <div className="lg:col-span-7 flex flex-col gap-6">
-        {BIO_LINES.map((line, i) => (
-          <div key={line} className="overflow-hidden">
-            <motion.p
-              className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl leading-[1.15] text-black"
-              initial={{ y: '100%', opacity: 0 }}
-              whileInView={{ y: '0%', opacity: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8, ease: EASE, delay: i * 0.1 }}
-            >
-              {line}
-            </motion.p>
-          </div>
-        ))}
-      </div>
-
-      <div className="lg:col-span-5 relative min-h-[380px]">
-        <BioSquiggle />
-        {BIO_TAGS.map((tag, i) => {
-          const rotate = (i - 2) * 9;
+        {STORY_TAGS.map((tag, i) => {
+          const rotate = (i - 1) * 12;
           return (
-            <Tag
-              key={tag.word}
-              bgColor={tag.bg}
-              textColor={tag.color}
-              size="xs"
-              rotate={rotate}
-              initialRotate={rotate}
-              hoverRotate={0}
-              delay={i * 0.1}
-              trigger="inView"
-              float
-              className="absolute"
-              style={{ top: tag.top, left: tag.left, animationDelay: `${i * 0.6}s` }}
-            >
-              {tag.word}
-            </Tag>
+            <div key={tag.word} className={`hidden lg:block absolute ${tag.corner}`}>
+              <Tag
+                bgColor={tag.bg}
+                textColor={tag.color}
+                size="md"
+                rotate={rotate}
+                initialRotate={rotate}
+                hoverRotate={0}
+                delay={i * 0.1}
+                trigger="inView"
+                float
+                style={{ animationDelay: `${i * 0.6}s` }}
+              >
+                {tag.word}
+              </Tag>
+            </div>
           );
         })}
       </div>
@@ -415,49 +406,142 @@ function BioSection() {
   );
 }
 
-function SkillsGrid() {
-  return (
-    <section className="px-8 xl:px-16 py-20 sm:py-28">
-      <SectionEyebrow text="What I bring" />
-      <SplitHeading
-        text="Design, end to end."
-        className="font-display font-medium text-5xl sm:text-7xl lg:text-8xl uppercase leading-[0.95] text-black mb-12 sm:mb-16"
-      />
+// Title up top, plain text cards in a row below — unlike the
+// sticky-left/scrolling-right layout this replaced, nothing here is
+// scroll-jacked or measured via JS.
+function ServicesSection() {
+  // First card is active by default; hovering any card makes it the active
+  // one instead (and it stays that way until another card is hovered —
+  // not a hover-only reveal that reverts on mouse-leave).
+  const [activeIndex, setActiveIndex] = useState(0);
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-        {SKILLS.map((group, i) => (
-          <motion.div
-            key={group.title}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+  return (
+    <section id="services" className="relative w-full bg-white text-black px-8 xl:px-16 py-20">
+      <div className="max-w-2xl">
+        <SectionEyebrow text="Services" />
+        <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black">
+          <RevealLine text="Three ways I can help." />
+        </h2>
+
+        <div className="mt-4 overflow-hidden">
+          <motion.p
+            className="max-w-md text-sm sm:text-base leading-relaxed text-neutral-600 font-medium"
+            initial={{ y: '30%', opacity: 0 }}
+            whileInView={{ y: '0%', opacity: 1 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, ease: EASE, delay: i * 0.08 }}
-            whileHover={{ y: -8 }}
-            className="group relative flex flex-col gap-5 p-6 sm:p-7 rounded-md bg-white border border-black/10 overflow-hidden"
+            transition={{ duration: 0.7, ease: EASE }}
           >
-            <span
-              aria-hidden="true"
-              className="absolute -top-8 -right-8 w-24 h-24 rounded-full transition-transform duration-500 group-hover:scale-150"
-              style={{ backgroundColor: `${group.accent}22` }}
-            />
-            <span
-              className="relative w-10 h-10 rounded-sm flex items-center justify-center text-white font-display font-bold"
-              style={{ backgroundColor: group.accent }}
-            >
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <h3 className="relative font-display font-medium text-xl sm:text-2xl uppercase text-black">{group.title}</h3>
-            <ul className="relative flex flex-col gap-1.5">
-              {group.items.map((item) => (
-                <li key={item} className="text-sm text-neutral-600 font-medium">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </motion.div>
+            Whether you're starting from a blank page or refining something that already works,
+            these are the three areas clients bring me in for most often.
+          </motion.p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-12 sm:mt-16">
+        {SERVICES.map((service, i) => (
+          <ServiceCard
+            key={service.number}
+            service={service}
+            delay={i * 0.08}
+            isActive={i === activeIndex}
+            onHover={() => setActiveIndex(i)}
+          />
         ))}
       </div>
     </section>
+  );
+}
+
+// Same "grow from center" clip-path reveal GrowRevealCard uses for
+// Works/journal cards and mentee stories, sized as a fraction of the card's
+// own box rather than GrowRevealCard's fixed aspect ratio — these cards are
+// height-clamped (min-h-[380px]/[540px]), not aspect-ratio-driven, so a
+// dedicated wrapper matches the same inset-percentage trick without forcing
+// an aspect box that would fight the clamp.
+const CARD_CLIP_HIDDEN = 'inset(25% 31.25% 25% 31.25%)';
+const CARD_CLIP_FULL = 'inset(0% 0% 0% 0%)';
+
+function ServiceCard({
+  service,
+  delay,
+  isActive,
+  onHover,
+}: {
+  service: (typeof SERVICES)[number];
+  delay: number;
+  isActive: boolean;
+  onHover: () => void;
+}) {
+  // IntersectionObserver on the (unclipped) wrapper, not framer's
+  // whileInView on the clipped element itself — same reasoning as
+  // GrowRevealCard: a clip-path that starts at near-zero visible area can
+  // read as "not intersecting" to the observer driving its own reveal,
+  // deadlocking it permanently hidden in some engines.
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0, rootMargin: '0px 0px 200px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={wrapperRef} className="overflow-hidden rounded-md">
+      <motion.div
+        initial={{ clipPath: CARD_CLIP_HIDDEN, opacity: 0 }}
+        animate={revealed ? { clipPath: CARD_CLIP_FULL, opacity: 1 } : undefined}
+        transition={{ duration: 0.6, ease: EASE, delay }}
+        onMouseEnter={onHover}
+        onFocus={onHover}
+        className={`relative isolate min-h-[380px] sm:min-h-[540px] flex flex-col justify-between gap-3 p-8 border transition-colors duration-300 ${
+          isActive ? 'border-transparent' : 'border-black/10'
+        }`}
+      >
+        {/* Always rendered (not mounted only when active) so the browser has
+            it cached before the first hover, then just cross-fades in — a
+            dark scrim keeps the white title/description legible over it. */}
+        <img
+          src={service.image}
+          alt=""
+          loading="lazy"
+          className={`absolute inset-0 -z-10 w-full h-full object-cover transition-opacity duration-300 ${
+            isActive ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 -z-10 bg-black/45 transition-opacity duration-300 ${
+            isActive ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        <h3
+          className={`font-medium text-2xl sm:text-3xl uppercase leading-[0.95] transition-colors duration-300 ${
+            isActive ? 'text-white' : 'text-black'
+          }`}
+        >
+          {service.name}
+        </h3>
+        <p
+          className={`text-sm sm:text-base leading-relaxed transition-colors duration-300 ${
+            isActive ? 'text-white/80' : 'text-neutral-600'
+          }`}
+        >
+          {service.description}
+        </p>
+      </motion.div>
+    </div>
   );
 }
 
@@ -491,12 +575,12 @@ function JourneySection() {
   const trackX = useTransform(scrollYProgress, [0, 1], [0, -scrollDistance]);
 
   return (
-    <section className="relative bg-black text-white">
+    <section id="journey" className="relative bg-black text-white">
       <div ref={pinRef} className="hidden lg:block relative" style={{ height: `calc(100vh + ${scrollDistance}px)` }}>
         <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col">
           <div className="px-8 xl:px-16 pt-16 sm:pt-20">
             <SectionEyebrow text="The journey" dark />
-            <h2 className="font-display font-medium text-5xl sm:text-7xl uppercase leading-[0.95]">
+            <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
               <RevealLine text="A decade, roughly." />
             </h2>
           </div>
@@ -537,9 +621,9 @@ function JourneySection() {
 
       {/* Mobile/tablet: plain vertical stack — scroll-jacking a pinned track
           doesn't translate to touch scrolling. */}
-      <div className="lg:hidden px-6 sm:px-10 pt-16 pb-20 flex flex-col gap-8">
+      <div className="lg:hidden px-8 xl:px-16 pt-16 pb-20 flex flex-col gap-8">
         <SectionEyebrow text="The journey" dark />
-        <h2 className="font-display font-medium text-5xl uppercase leading-[0.95]">
+        <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
           <RevealLine text="A decade, roughly." />
         </h2>
         <div className="flex flex-col gap-5 mt-4">
@@ -563,9 +647,9 @@ function JourneySection() {
 
 function PrinciplesSection() {
   return (
-    <section className="px-8 xl:px-16 py-20 sm:py-28">
+    <section id="principles" className="px-8 xl:px-16 py-20 sm:py-28">
       <SectionEyebrow text="How I work" />
-      <h2 className="font-display font-medium text-5xl sm:text-7xl lg:text-8xl uppercase leading-[0.95] text-black mb-12 sm:mb-16">
+      <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black mb-12 sm:mb-16">
         <RevealLine text="Three rules I don't break." />
       </h2>
 
@@ -600,25 +684,582 @@ function PrinciplesSection() {
   );
 }
 
+// Fallbacks — shown only until Abdul adds real events/mentorship content in
+// the Studio (aboutPage / speakingEvent documents). Photos are Unsplash
+// conference/talk shots, distinct from the ones used elsewhere on this page.
+export const FALLBACK_SPEAKING_EVENTS: SpeakingEvent[] = [
+  {
+    id: 'fallback-1',
+    name: 'UX Nigeria Conference',
+    topic: 'Designing for the next billion users',
+    location: 'Lagos, Nigeria',
+    date: '2024-09-14',
+    role: 'Speaker',
+    description: 'A look at product design for low-bandwidth, high-context users — and why that constraint makes better products for everyone.',
+    photos: ['https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'],
+  },
+  {
+    id: 'fallback-2',
+    name: 'Design Systems Meetup',
+    topic: 'Scaling design systems without slowing teams down',
+    location: 'London, UK',
+    date: '2025-03-02',
+    role: 'Panellist',
+    description: 'A panel on where design systems help, where they get in the way, and how to tell the difference early.',
+    photos: ['https://plus.unsplash.com/premium_photo-1705267936133-2235344e0d8d?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTd8fHNwZWFraW5nJTIwZXZlbnRzfGVufDB8fDB8fHww'],
+  },
+  {
+    id: 'fallback-3',
+    name: 'Product Talks Workshop',
+    topic: 'From brand to product: a practical workshop',
+    location: 'Lagos, Nigeria',
+    date: '2025-06-20',
+    role: 'Workshop Facilitator',
+    description: 'A hands-on session for brand designers making the same move into product that shaped my own career.',
+    photos: ['https://plus.unsplash.com/premium_photo-1679547202440-356042e564a3?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Njl8fHNwZWFraW5nJTIwZXZlbnRzfGVufDB8fDB8fHww'],
+  },
+  {
+    id: 'fallback-4',
+    name: 'Creative Mornings Lagos',
+    topic: 'What brand designers get right that product designers miss',
+    location: 'Lagos, Nigeria',
+    date: '2025-11-08',
+    role: 'Guest Speaker',
+    description: 'A short talk to a room of designers and founders on borrowing brand instincts for product work.',
+    photos: ['https://images.unsplash.com/photo-1591115765373-5207764f72e7?auto=format&fit=crop&w=900&q=80'],
+  },
+];
+
+// Placeholders — swap for real numbers in the Studio's "Stats" field.
+const FALLBACK_MENTORSHIP_STATS: MentorshipStat[] = [
+  { value: '50+', label: 'Designers mentored' },
+  { value: '4+', label: 'Years mentoring' },
+  { value: '100%', label: '1:1, no cohorts' },
+];
+
+// Placeholders — swap for real numbers once the debut cohort has real
+// progress to report. Kept deliberately round/generic, same convention as
+// FALLBACK_MENTORSHIP_STATS above.
+const FALLBACK_BOOTCAMP_STATS: BootcampStat[] = [
+  {
+    value: '1st',
+    label: 'Cohort',
+    description: 'Our debut bootcamp cohort is officially underway.',
+    photo: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    value: '20+',
+    label: 'Applicants',
+    description: 'Designers from across the region applied for a spot.',
+    photo: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    value: '6',
+    label: 'Weeks',
+    description: 'A hands-on, project-based curriculum from portfolio to product thinking.',
+    photo: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    value: '100%',
+    label: 'Hands-on',
+    description: 'Every week ships real project work, not just theory.',
+    photo: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=80',
+  },
+];
+
+// Placeholders — swap for real mentee testimonials in the Studio. Kept
+// deliberately generic (first name only, no specific verifiable claims).
+const FALLBACK_MENTORSHIP_TESTIMONIALS: MentorshipTestimonial[] = [
+  {
+    quote: "Abdul helped me see my portfolio the way a hiring manager would — not just prettier, clearer.",
+    name: 'Tomi',
+    role: 'Product Designer',
+    photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+    areas: ['Portfolio Review', 'Career Guidance'],
+  },
+  {
+    quote: "The feedback was never just ‘this looks nice’ — it always tied back to the user and the problem.",
+    name: 'Zainab',
+    role: 'UX Designer',
+    photo: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?auto=format&fit=crop&w=300&q=80',
+    areas: ['Design Critique & Feedback', 'Product & UX Guidance'],
+  },
+  {
+    quote: 'I came in unsure what kind of designer I wanted to be. I left with an actual direction.',
+    name: 'David',
+    role: 'Junior Designer',
+    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+    areas: ['Career Guidance'],
+  },
+  {
+    quote: 'Practical, honest, and generous with his time — exactly what I needed at that stage.',
+    name: 'Amaka',
+    role: 'Product Designer',
+    photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
+    areas: ['Portfolio Review', 'Design Critique & Feedback', 'Product & UX Guidance'],
+  },
+];
+
+// Maps a mentee testimonial into the shared CommunityCard's photo-carousel
+// shape — caption is the mentee (name + role), detail is their quote.
+function mentorshipTestimonialToItem(t: MentorshipTestimonial): CommunityItem {
+  return {
+    image: t.photo,
+    caption: t.role ? `${t.name} — ${t.role}` : t.name,
+    detail: t.quote,
+  };
+}
+
+export const SPEAKING_ACCENT = '#A5CD04';
+
+// Month + year only — matches the reference layout's "October 2025" style
+// date line, kept short enough to sit on one row with the location.
+export const formatEventDate = (date?: string) =>
+  date ? new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : undefined;
+
+// Maps a speaking event into the shared CommunityCard's photo-carousel
+// shape — caption is the event (name + topic), detail is date + location.
+function speakingEventToItem(event: SpeakingEvent): CommunityItem {
+  const dateLabel = formatEventDate(event.date);
+  const detailParts = [dateLabel, event.location].filter(Boolean);
+  return {
+    image: event.photos?.[0],
+    caption: event.topic ? `${event.name} — ${event.topic}` : event.name,
+    detail: detailParts.length ? detailParts.join(' · ') : undefined,
+  };
+}
+
+export function SpeakingEventCard({
+  event,
+  delay,
+  variant = 'carousel',
+}: {
+  event: SpeakingEvent;
+  delay: number;
+  /** 'carousel' (default) sizes the card for the horizontal-scroll row on
+   *  the About page; 'grid' drops the fixed width so it can stretch to fill
+   *  a CSS grid cell on the full events listing instead. */
+  variant?: 'carousel' | 'grid';
+}) {
+  return (
+    // Unlike Works/Journal — where the reveal belongs to a single image —
+    // this card is one self-contained object (border, blurred backdrop,
+    // title, copy), so the entrance animation is on the whole card, not
+    // just the photo inside it. rounded-md matches the border radius the
+    // rest of the site's bordered cards use (PrinciplesSection), rather
+    // than a bespoke, rounder value.
+    <motion.div
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.6, ease: EASE, delay }}
+      // Fixed height (doesn't grow/shrink with the description reveal below)
+      // — the photo and the description share this same budget via
+      // flex-grow instead, so revealing the description on hover shrinks the
+      // photo rather than pushing the card taller.
+      className={`group relative isolate flex flex-col gap-5 overflow-hidden rounded-md border border-white/10 p-6 sm:p-8 h-[440px] sm:h-[480px] lg:h-[500px] ${
+        variant === 'carousel' ? 'shrink-0 w-[82vw] sm:w-[380px] lg:w-[420px] snap-start' : 'w-full'
+      }`}
+    >
+      {/* The card's own photo again, blown up and blurred, fills the card
+          as its background — the in-focus crop below is the same image, not
+          a second photo — so the card reads as one object instead of a
+          plain panel with an image dropped in. scale-125 keeps the blur's
+          soft edges pushed past the card bounds instead of feathering
+          visibly against them. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-900">
+        {event.photos?.[0] && (
+          <img
+            src={event.photos[0]}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-80"
+          />
+        )}
+        <div className="absolute inset-0 bg-white/20" />
+      </div>
+
+     
+
+      {/* rounded-sm matches the radius GrowRevealCard uses elsewhere on the
+          site — kept here even without that component, since this image
+          rides along with the card's own animation rather than revealing
+          on its own. flex-1 (rather than a fixed aspect ratio) is what lets
+          it absorb whatever height the description block below claims on
+          hover, within the card's own fixed height — object-cover just
+          re-crops to the new box instead of distorting. */}
+      <div className="relative w-full min-h-0 flex-1 rounded-sm overflow-hidden bg-neutral-900 ring-1 ring-white/10">
+        {event.photos?.[0] ? (
+          <img
+            src={event.photos[0]}
+            alt={event.name}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-105"
+          />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-0 bg-neutral-800" />
+        )}
+        {event.role && (
+          <span
+            className="absolute top-3 left-3 px-3 py-1.5 rounded-full text-black text-[11px] font-bold uppercase tracking-widest"
+            style={{ backgroundColor: SPEAKING_ACCENT }}
+          >
+            {event.role}
+          </span>
+        )}
+      </div>
+      <div className="shrink-0 flex flex-col gap-2">
+        {/* Paragraph (body) font, not font-display — reads as a name/label
+            rather than a headline, echoing the old row layout's choice. */}
+        <h3 className="font-semibold text-md sm:text-lg uppercase leading-[0.95] tracking-tight text-white">
+          {event.name}
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-medium capitalize tracking-tight text-white">
+          {formatEventDate(event.date) && <span>{formatEventDate(event.date)}</span>}
+          {formatEventDate(event.date) && event.location && <span aria-hidden="true">·</span>}
+          {event.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5" />
+              {event.location}
+            </span>
+          )}
+        </div>
+      </div>
+      {/* Claims exactly its own text's height — 0fr → 1fr tracks the real
+          content height every frame (unlike animating to a guessed
+          max-height, which stalls once the text is fully visible but the
+          transition keeps running past it), so the reveal reads as one
+          continuous motion. The photo above is flex-1, so it only gives up
+          exactly what this row grows into. Same duration/easing as the
+          photo's hover scale above so both move as one gesture. group-hover
+          AND group-focus-within so the card's own "View event" link tabbing
+          into focus reveals it too, not just a mouse hover. */}
+      <div className="shrink-0 grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]">
+        <p className="min-h-0 overflow-hidden text-sm text-white/90 leading-relaxed line-clamp-4 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 delay-150">
+          {event.description || event.topic}
+        </p>
+      </div>
+
+      {event.eventLink && (
+        <a
+          href={event.eventLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/70 hover:text-white transition-colors w-fit"
+        >
+          View event
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
+      )}
+    </motion.div>
+  );
+}
+
+const MENTORSHIP_STAT_DURATION = 3200; // ms — snappier than the testimonial carousel since each stat is just a number + label
+
+// Cycles one stat at a time with the same crossfade the testimonial quote
+// uses (opacity + a short vertical drift, AnimatePresence mode="wait") —
+// large bold value, small uppercase label underneath.
+function MentorshipStats({ stats }: { stats: MentorshipStat[] }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (stats.length <= 1) return;
+    const id = setInterval(() => setIndex((i) => (i + 1) % stats.length), MENTORSHIP_STAT_DURATION);
+    return () => clearInterval(id);
+  }, [stats.length]);
+
+  const stat = stats[index];
+  if (!stat) return null;
+
+  return (
+    <div className="overflow-hidden">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="flex flex-col gap-1"
+        >
+          <span className="font-bold text-6xl sm:text-7xl lg:text-8xl text-neutral-900 leading-none tracking-tight">{stat.value}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-neutral-500">{stat.label}</span>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// Maps a bootcamp stat into the shared CommunityCard's photo-carousel shape
+// — caption is the stat's value (shown large when there's no photo, since
+// the number is the whole point), detail is its label + description.
+function bootcampStatToItem(stat: BootcampStat): CommunityItem {
+  return {
+    image: stat.photo,
+    caption: stat.value,
+    detail: stat.description ? `${stat.label} — ${stat.description}` : stat.label,
+  };
+}
+
+// The three "community effort" sections — Speaking, Bootcamp, Mentorship —
+// pinned together as one scroll-driven stack (CommunityStack): each is a
+// full-bleed card whose left side (below) is this static intro copy, and
+// whose right side is its own item photo carousel. The stack itself owns
+// the sticky/peel behavior between sections; nothing here scroll-jacks on
+// its own.
+function CommunitySection({
+  aboutPage,
+  speakingEvents,
+  onOpenContact,
+}: {
+  aboutPage: AboutPageContent | null;
+  speakingEvents: SpeakingEvent[];
+  onOpenContact: () => void;
+}) {
+  const mentorship = aboutPage?.mentorship;
+  const bootcamp = aboutPage?.bootcamp;
+
+  const testimonials = mentorship?.testimonials?.length ? mentorship.testimonials : FALLBACK_MENTORSHIP_TESTIMONIALS;
+  const stats = bootcamp?.stats?.length ? bootcamp.stats : FALLBACK_BOOTCAMP_STATS;
+  const stories = mentorship?.featuredStories ?? [];
+  const mentorshipShowCta = Boolean(mentorship?.ctaVisible && mentorship?.ctaLabel);
+  const bootcampShowCta = Boolean(bootcamp?.ctaVisible && bootcamp?.ctaLabel);
+
+  return (
+    <section id="community" className="relative">
+      <CommunityStack
+        sections={[
+          {
+            items: speakingEvents.map(speakingEventToItem),
+            title: (
+              <div className="flex flex-col gap-4">
+                <SectionEyebrow text="Community Engagements" dark />
+                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={aboutPage?.speakingSection?.eyebrowLabel || 'Speaking'} />
+                </h2>
+              </div>
+            ),
+            details: (
+              <div className="flex flex-col gap-6">
+                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
+                  {aboutPage?.speakingSection?.heading || 'Talks, panels, and rooms full of designers.'}
+                </p>
+                <div className="overflow-hidden">
+                  <motion.p
+                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    initial={{ y: '30%', opacity: 0 }}
+                    whileInView={{ y: '0%', opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: EASE }}
+                  >
+                    From product conferences to intimate design meetups, this is where I show up in
+                    person — sharing what I&apos;ve learned building products across fintech, mobility, and
+                    beyond, and hearing from the room in return.
+                  </motion.p>
+                </div>
+                <CtaButton
+                  label="View all events"
+                  href="/about/events"
+                  size="md"
+                  variant="light"
+                  dataCursor="view"
+                  dataCursorText="VIEW ALL"
+                  className="w-fit mt-4"
+                />
+              </div>
+            ),
+          },
+          {
+            items: testimonials.map(mentorshipTestimonialToItem),
+            title: (
+              <div className="flex flex-col gap-4">
+                <SectionEyebrow text="Community Engagements" dark />
+                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={mentorship?.eyebrowLabel || 'Mentorship'} />
+                </h2>
+              </div>
+            ),
+            details: (
+              <div className="flex flex-col gap-6">
+                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
+                  {mentorship?.heading || 'Helping designers find their direction.'}
+                </p>
+                <div className="overflow-hidden">
+                  <motion.p
+                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    initial={{ y: '30%', opacity: 0 }}
+                    whileInView={{ y: '0%', opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: EASE }}
+                  >
+                    {mentorship?.description ||
+                      'I mentor emerging designers as they develop their skills, build stronger portfolios, understand product thinking, and navigate the next stage of their design careers. Sessions are one-on-one and built around whatever a designer actually needs next — a portfolio review before a big interview, a gut check on a difficult project, or just an honest second opinion.'}
+                  </motion.p>
+                </div>
+                {mentorshipShowCta ? (
+                  <CtaButton
+                    label={mentorship?.ctaLabel || ''}
+                    href={mentorship?.ctaLink}
+                    size="md"
+                    variant="light"
+                    dataCursor="hover"
+                    dataCursorText="CONNECT"
+                    className="w-fit mt-4"
+                  />
+                ) : (
+                  <CtaButton
+                    label="Get in touch"
+                    onClick={onOpenContact}
+                    size="md"
+                    variant="light"
+                    dataCursor="hover"
+                    dataCursorText="CONNECT"
+                    className="w-fit mt-4"
+                  />
+                )}
+              </div>
+            ),
+          },
+          {
+            items: stats.map(bootcampStatToItem),
+            title: (
+              <div className="flex flex-col gap-4">
+                <SectionEyebrow text="Community Engagements" dark />
+                <h2 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95]">
+                  <RevealLine text={bootcamp?.eyebrowLabel || 'Bootcamp'} />
+                </h2>
+              </div>
+            ),
+            details: (
+              <div className="flex flex-col gap-6">
+                <p className="text-lg sm:text-xl leading-snug opacity-80 max-w-md">
+                  {bootcamp?.heading || 'Our debut design bootcamp.'}
+                </p>
+                <div className="overflow-hidden">
+                  <motion.p
+                    className="max-w-lg text-sm sm:text-base leading-relaxed opacity-70 font-medium"
+                    initial={{ y: '30%', opacity: 0 }}
+                    whileInView={{ y: '0%', opacity: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: EASE }}
+                  >
+                    {bootcamp?.description ||
+                      "A hands-on, cohort-based program for designers looking to sharpen their craft and build real portfolio work — this is our first run, and we're sharing the progress as it happens. Each week pairs a live session with real project work, so every designer leaves the cohort with something they actually shipped, not just a certificate."}
+                  </motion.p>
+                </div>
+                {bootcampShowCta ? (
+                  <CtaButton
+                    label={bootcamp?.ctaLabel || ''}
+                    href={bootcamp?.ctaLink}
+                    size="md"
+                    variant="light"
+                    dataCursor="hover"
+                    dataCursorText="APPLY"
+                    className="w-fit mt-4"
+                  />
+                ) : (
+                  <CtaButton
+                    label="Get in touch"
+                    onClick={onOpenContact}
+                    size="md"
+                    variant="light"
+                    dataCursor="hover"
+                    dataCursorText="CONNECT"
+                    className="w-fit mt-4"
+                  />
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
+
+      {/* Featured mentee stories are only ever CMS-sourced — no placeholder
+          people or outcome claims are invented here. Rendered after the
+          pinned stack, in normal scroll flow. */}
+      {stories.length > 0 && (
+        <div className="px-8 xl:px-16 py-16 sm:py-20 flex flex-col gap-6">
+          <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">Featured stories</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {stories.map((s, i) => (
+              <motion.div
+                key={`${s.name}-${i}`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.6, ease: EASE, delay: i * 0.06 }}
+                className="flex flex-col gap-4"
+              >
+                {s.photo && (
+                  <GrowRevealCard aspect="aspect-[4/3]" delay={0}>
+                    <img src={s.photo} alt={s.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                  </GrowRevealCard>
+                )}
+                <div className="flex flex-col gap-1">
+                  <span className="font-display font-medium text-lg uppercase text-black">{s.name}</span>
+                  {s.outcome && <span className="text-sm text-neutral-500 leading-relaxed">{s.outcome}</span>}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 interface AboutViewProps {
   siteSettings: SiteSettings;
   footerCta: HomePageContent['footerCta'];
   contactModalContent: HomePageContent['contactModal'];
+  aboutPage: AboutPageContent | null;
+  speakingEvents: SpeakingEvent[];
 }
 
-export default function AboutView({ siteSettings, footerCta, contactModalContent }: AboutViewProps) {
+export default function AboutView({
+  siteSettings,
+  footerCta,
+  contactModalContent,
+  aboutPage,
+  speakingEvents,
+}: AboutViewProps) {
   const [contactOpen, setContactOpen] = useState(false);
+  const speakingEventsToShow = speakingEvents.length ? speakingEvents : FALLBACK_SPEAKING_EVENTS;
 
+  // Mirrors the page's own section headings rather than the homepage's
+  // #home/#work/#journal — the sections this page actually has. Community
+  // covers Speaking/Mentorship/Bootcamp as one landmark since those three
+  // live inside a single pinned/scroll-jacked CommunityStack (see
+  // CommunityCarousel.tsx) rather than as separately scrollable sections.
+  // Principles doesn't get its own entry — like Hero/Gallery, it's a short
+  // beat rather than a landmark worth a dedicated nav pill.
+  const aboutNavItems = [
+    { label: 'Story', href: '#story' },
+    { label: 'Journey', href: '#journey' },
+    { label: 'Services', href: '#services' },
+    { label: 'Community', href: '#community' },
+  ];
+
+  // No overflow-x-hidden on the root div below: it's already on <body>
+  // (which the browser propagates to the real viewport, so it doesn't
+  // affect sticky) — a plain nested div with overflow set breaks
+  // position:sticky for every descendant (the services accordion below
+  // relies on it). Sections that need their own horizontal clipping
+  // (IntroGallery) already clip locally.
   return (
-    <div className="relative min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-black selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#FFFFFF] text-[#111111] antialiased selection:bg-black selection:text-white">
+      <CustomCursor />
+
       <Navbar
         siteSettings={siteSettings}
+        navItems={aboutNavItems}
         onOpenContact={() => setContactOpen(true)}
         onOpenShowreel={() => {}}
       />
 
       <main className="relative z-10">
-        <div className="px-8 xl:px-16 pt-28">
+        <div className="px-8 xl:px-16 pt-28 mb-8">
           <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-widest text-neutral-500">
             <Link href="/" className="hover:text-black transition-colors">Home</Link>
             <span className="mx-2">/</span>
@@ -626,13 +1267,13 @@ export default function AboutView({ siteSettings, footerCta, contactModalContent
           </nav>
         </div>
 
-        <AboutHero availabilityBadgeText={siteSettings.availabilityBadgeText} />
-        <SkillsMarquee words={MARQUEE_WORDS} />
-        <StatsRow />
-        <BioSection />
-        <SkillsGrid />
-        <JourneySection />
-        <PrinciplesSection />
+        <AboutHero />
+        <IntroGallery />
+
+        {/* Marquee hidden for now. */}
+        <StorySection />
+        <ServicesSection />
+        <CommunitySection aboutPage={aboutPage} speakingEvents={speakingEventsToShow} onOpenContact={() => setContactOpen(true)} />
       </main>
 
       <Footer siteSettings={siteSettings} footerCta={footerCta} onOpenContact={() => setContactOpen(true)} />

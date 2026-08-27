@@ -2,10 +2,9 @@
 
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
-import { createRipple } from '../lib/animations';
 import { markHeroVideoReady } from '../lib/heroVideoReady';
 import Tag from './Tag';
+import CtaButton from './CtaButton';
 interface HeroProps {
   ready: boolean;
   onOpenShowreel: () => void;
@@ -401,14 +400,7 @@ export default function Hero({
         </p>
 
         {/* Big Explore Pill Button */}
-        <a
-          href="#work"
-          onClick={(e) => createRipple(e)}
-          className="relative group inline-flex items-center gap-3 px-8 py-4 tracking-wide rounded-sm shrink-0 ml-auto bg-black text-white text-4xl font-medium font-display uppercase hover:bg-neutral-800 hover:scale-105 active:scale-95 transition-all ripple-container"
-        >
-          <span>{ctaLabel}</span>
-          <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-        </a>
+        <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 ml-auto" />
       </div>
       </div>
       </div>

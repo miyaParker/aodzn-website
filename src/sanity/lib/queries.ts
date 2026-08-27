@@ -100,6 +100,44 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   }
 `)
 
+export const SPEAKING_EVENTS_QUERY = defineQuery(`
+  *[_type == "speakingEvent" && archived != true] | order(order asc) {
+    "id": _id,
+    name,
+    topic,
+    location,
+    date,
+    role,
+    description,
+    "photos": photos[].asset->url,
+    "videoClips": videoClips[].asset->url,
+    videoLinks,
+    eventLink
+  }
+`)
+
+export const ABOUT_PAGE_QUERY = defineQuery(`
+  *[_type == "aboutPage"][0]{
+    speakingSection,
+    "mentorship": {
+      ...mentorship,
+      "testimonials": mentorship.testimonials[]{
+        quote, name, role, areas, "photo": photo.asset->url
+      },
+      "featuredStories": mentorship.featuredStories[]{
+        name, outcome, "photo": photo.asset->url
+      },
+      "images": mentorship.images[].asset->url
+    },
+    "bootcamp": {
+      ...bootcamp,
+      "stats": bootcamp.stats[]{
+        value, label, description, "photo": photo.asset->url
+      }
+    }
+  }
+`)
+
 export const HOME_PAGE_QUERY = defineQuery(`
   *[_type == "homePage"][0]{
     ...,

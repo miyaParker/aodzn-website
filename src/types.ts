@@ -63,6 +63,74 @@ export interface ProcessStepContent {
   gradient: string;
 }
 
+export interface SpeakingEvent {
+  id: string;
+  name: string;
+  topic?: string;
+  location?: string;
+  date?: string;
+  role?: string;
+  description?: string;
+  photos?: string[];
+  videoClips?: string[];
+  videoLinks?: string[];
+  eventLink?: string;
+}
+
+export interface MentorshipTestimonial {
+  quote: string;
+  name: string;
+  role?: string;
+  photo?: string;
+  /** e.g. "Portfolio Review", "Career Guidance" — shown as pills on the mentee's carousel card. */
+  areas?: string[];
+}
+
+export interface MentorshipStory {
+  name: string;
+  outcome?: string;
+  photo?: string;
+}
+
+export interface MentorshipStat {
+  value: string;
+  label: string;
+}
+
+export interface BootcampStat {
+  value: string;
+  label: string;
+  description?: string;
+  photo?: string;
+}
+
+export interface AboutPageContent {
+  speakingSection?: { eyebrowLabel?: string; heading?: string };
+  mentorship?: {
+    eyebrowLabel?: string;
+    heading?: string;
+    description?: string;
+    designersMentoredCount?: number;
+    areas?: string[];
+    stats?: MentorshipStat[];
+    testimonials?: MentorshipTestimonial[];
+    featuredStories?: MentorshipStory[];
+    images?: string[];
+    ctaLabel?: string;
+    ctaLink?: string;
+    ctaVisible?: boolean;
+  };
+  bootcamp?: {
+    eyebrowLabel?: string;
+    heading?: string;
+    description?: string;
+    stats?: BootcampStat[];
+    ctaLabel?: string;
+    ctaLink?: string;
+    ctaVisible?: boolean;
+  };
+}
+
 export interface NavLink {
   label: string;
   href: string;

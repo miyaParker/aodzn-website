@@ -243,7 +243,7 @@ export default function CaseStudyView({
           </Reveal>
         </section>
 
-        {/* Our Solution: same sticky-left / scrolling-right composition as
+        {/* My Solution: same sticky-left / scrolling-right composition as
             The Challenge, just carrying the solution's own copy. */}
         <section id="solution" className="lg:grid lg:grid-cols-2">
           <div
@@ -256,7 +256,7 @@ export default function CaseStudyView({
               </h2>
             </div>
             <div className="px-8 xl:px-16 py-14" style={{ backgroundColor: accentColor }}>
-              <span className="text-2xl sm:text-4xl font-medium" style={{ color: ink(accentColor) }}>Our Solution</span>
+              <span className="text-2xl sm:text-4xl font-medium" style={{ color: ink(accentColor) }}>My Solution</span>
             </div>
           </div>
 

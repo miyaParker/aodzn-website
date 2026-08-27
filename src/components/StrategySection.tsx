@@ -18,26 +18,26 @@ interface Step {
 
 // `word` is only the tail of each question — the sticky panel supplies the
 // interrogative (WHO/WHY/WHAT) that starts it, so the two columns read as
-// one sentence together: "WHO" + "ARE WE DESIGNING FOR?".
+// one sentence together: "WHO" + "AM I DESIGNING FOR?".
 const STEPS: Step[] = [
   {
-    word: 'ARE WE DESIGNING FOR?',
+    word: 'AM I DESIGNING FOR?',
     tag: 'DISCOVERY',
-    description: 'We explore the people, needs, behaviours, goals, and context behind the problem, building a deeper understanding of who we\'re designing for and what their experience actually looks like.',
+    description: 'I explore the people, needs, behaviours, goals, and context behind the problem, building a deeper understanding of who I\'m designing for and what their experience actually looks like.',
     accent: '#f59e0b',
     bgAccent: '#f2fafc',
   },
   {
     word: 'DOES THIS MATTER?',
     tag: 'CLARITY',
-    description: 'We connect what we\'ve learned to the problem at hand, uncovering the needs and opportunities that matter most and making sure we\'re solving something meaningful, relevant, and worth pursuing.',
+    description: 'I connect what I\'ve learned to the problem at hand, uncovering the needs and opportunities that matter most and making sure I\'m solving something meaningful, relevant, and worth pursuing.',
     accent: '#A5CD04',
     bgAccent: '#e6f6fa',
   },
   {
     word: 'COULD THIS BECOME?',
     tag: 'DIRECTION',
-    description: 'We turn our understanding into a clear and purposeful direction, bringing together the insights, possibilities, and constraints to shape a product experience that has somewhere meaningful to go.',
+    description: 'I turn my understanding into a clear and purposeful direction, bringing together the insights, possibilities, and constraints to shape a product experience that has somewhere meaningful to go.',
     accent: '#10b981',
     bgAccent: '#f2fafc',
   },

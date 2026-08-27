@@ -19,7 +19,18 @@ const CLIP_FULL = 'inset(0% 0% 0% 0%)';
 // self-clipping element watching its own visibility can deadlock and never
 // see itself come into view. The wrapper (never clipped) is what's observed;
 // only the inner element carries the clip-path reveal.
-export default function GrowRevealCard({ children, delay }: { children: React.ReactNode; delay: number }) {
+export default function GrowRevealCard({
+  children,
+  delay,
+  aspect = 'aspect-[4/3]',
+  className = '',
+}: {
+  children: React.ReactNode;
+  delay: number;
+  /** Tailwind aspect-ratio class — defaults to the journal card's 4:3. */
+  aspect?: string;
+  className?: string;
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
 
@@ -43,7 +54,7 @@ export default function GrowRevealCard({ children, delay }: { children: React.Re
   }, []);
 
   return (
-    <div ref={wrapperRef} className="relative aspect-[4/3] overflow-hidden rounded-sm bg-white">
+    <div ref={wrapperRef} className={`relative ${aspect} overflow-hidden rounded-sm bg-white ${className}`}>
       <motion.div
         initial={{ clipPath: CLIP_HIDDEN }}
         animate={revealed ? { clipPath: CLIP_FULL } : undefined}

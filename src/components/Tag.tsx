@@ -72,39 +72,40 @@ export default function Tag({
 }: TagProps) {
   const fromRotate = initialRotate ?? rotate + (rotate <= 0 ? -20 : 20);
 
-  const shared = {
-    'aria-hidden': true as const,
-    whileHover: { rotate: hoverRotate, scale: 1.08 },
-    style: { backgroundColor: bgColor, color: textColor, ...style },
-    className: `${float ? 'animate-float ' : ''}inline-block rounded-sm font-display font-bold uppercase select-none cursor-default ${SIZE_STYLES[size]} ${className}`,
-  };
-
-  if (trigger === 'inView') {
-    return (
-      <motion.span
-        {...shared}
-        initial={{ opacity: 0, scale: 0.7, rotate: fromRotate }}
-        whileInView={{ opacity: 1, scale: 1, rotate }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.6, ease: EASE, delay }}
-      >
-        {children}
-      </motion.span>
-    );
-  }
-
-  return (
+  // `animate-float`'s keyframes carry their own `transform` (translateY +
+  // a fixed 0/1deg rotate) — sharing a single element's `transform` with
+  // this component's own rotate/scale motion would let the CSS animation
+  // clobber it every frame. Keeping the bob on a separate wrapping element
+  // gives each animation its own transform to own.
+  const pill = (
     <motion.span
-      {...shared}
-      initial={{ opacity: 0, scale: 0.6, rotate: fromRotate }}
-      animate={
-        visible
-          ? { opacity: 1, scale: 1, rotate }
-          : { opacity: 0, scale: 0.6, rotate: fromRotate }
-      }
-      transition={{ duration: 0.7, ease: EASE, delay: visible ? delay : 0 }}
+      aria-hidden
+      whileHover={{ rotate: hoverRotate, scale: 1.08 }}
+      style={{ backgroundColor: bgColor, color: textColor, ...(float ? undefined : style) }}
+      className={`inline-block rounded-sm font-display font-bold uppercase select-none cursor-default ${SIZE_STYLES[size]} ${float ? '' : className}`}
+      initial={{ opacity: 0, scale: trigger === 'inView' ? 0.7 : 0.6, rotate: fromRotate }}
+      {...(trigger === 'inView'
+        ? {
+            whileInView: { opacity: 1, scale: 1, rotate },
+            viewport: { once: true, amount: 0.4 },
+            transition: { duration: 0.6, ease: EASE, delay },
+          }
+        : {
+            animate: visible
+              ? { opacity: 1, scale: 1, rotate }
+              : { opacity: 0, scale: 0.6, rotate: fromRotate },
+            transition: { duration: 0.7, ease: EASE, delay: visible ? delay : 0 },
+          })}
     >
       {children}
     </motion.span>
+  );
+
+  if (!float) return pill;
+
+  return (
+    <span className={`animate-float inline-block ${className}`} style={style}>
+      {pill}
+    </span>
   );
 }
