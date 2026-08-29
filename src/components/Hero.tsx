@@ -27,13 +27,13 @@ const WORD_EASE = [0.76, 0, 0.24, 1] as const;
 // actually precedes it at a given breakpoint.
 function HeroCta({ tagline, ctaLabel }: { tagline: string; ctaLabel: string }) {
   return (
-    <div className="mt-6 md:mt-14 flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left justify-between gap-6">
-      <p className="text-sm sm:text-xl text-neutral-600 max-w-xl font-medium leading-[150%]">
+    <div className="mt-6 md:mt-14 flex flex-col items-center text-center md:flex-row sm:text-left sm:items-start md:items-center justify-between gap-6">
+      <p className="text-sm sm:text-xl text-neutral-600 max-w-xl font-medium leading-[150%] ml-0">
         {tagline}
       </p>
 
       {/* Big Explore Pill Button */}
-      <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 mx-auto sm:mx-0 sm:ml-auto" />
+      <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 mx-auto sm:mx-0 sm:mr-auto md:ml-auto md:mr-0" />
     </div>
   );
 }
@@ -213,7 +213,7 @@ export default function Hero({
   return (
     <section
       id="home"
-      className="relative min-h-screen pt-28 pb-16 px-5 xl:px-16 flex flex-col justify-center overflow-hidden"
+      className="relative flex py-30 md:py-42 xl:py-48 px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 justify-center overflow-hidden"
     >
       {/* Single source-of-truth video. Never shown directly — the two card
           canvases below repaint themselves from this element every frame,
@@ -232,13 +232,13 @@ export default function Hero({
       )}
       <div className="mx-auto w-full max-w-[1250px] @container">
       {/* Top Grid / Display Typography */}
-      <div className={`${ready ? 'justify-center md:justify-start' : 'justify-center'} relative w-full flex flex-row flex-nowrap items-stretch gap-y-8 md:gap-y-4 items-start`}>
+      <div className={`${ready ? 'justify-center sm:justify-start' : 'justify-center'} relative w-full flex flex-row flex-nowrap items-stretch gap-y-8 md:gap-y-4 items-start`}>
         {/* SHAPE Word (Left) */}
-        <motion.div layout transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }} className="md:col-span-6 md:shrink-0">
+        <motion.div layout transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }} className="sm:col-span-6 md:shrink-0">
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none"
+            className="text-[26vw] sm:text-[20vw] xl:text-[min(20cqw,430px)] font-display font-medium text-black select-none"
           >
             {topWordLeft}{' '}
           </RevealWord>
@@ -259,8 +259,8 @@ export default function Hero({
           initial={{ flexGrow: 0 }}
           animate={{ flexGrow: ready ? 1 : 0 }}
           transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }}
-          style={{ flexBasis: '0%', flexShrink: 1 }}
-          className="hidden md:flex md:col-span-6 md:flex-col md:items-center ml-2"
+          style={{ flexBasis: '0%', flexShrink: 0 }}
+          className="hidden sm:flex sm:col-span-6 sm:flex-col sm:items-center ml-2 max-w-[250px]"
         >
           <motion.div
             role="button"
@@ -286,11 +286,11 @@ export default function Hero({
         </motion.div>
 
         {/* EVERY Word (Top Far Right) */}
-        <motion.div layout transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }} className="md:col-span-12 md:shrink-0 relative">
+        <motion.div layout transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }} className="sm:col-span-12 sm:shrink-0 relative">
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
+            className="text-[26vw] sm:text-[20vw] lg:text-[min(20cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
           >
             {topWordRight}
           </RevealWord>
@@ -335,8 +335,8 @@ export default function Hero({
           initial={{ flexGrow: 0 }}
           animate={{ flexGrow: ready ? 1 : 0 }}
           transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: ready ? 1.4 : 0 }}
-          style={{ flexBasis: '0%', flexShrink: 1, maxWidth: 'calc(80%)' }}
-          className="hidden md:flex md:col-span-6 md:flex-col md:items-center"
+          // style={{ flexBasis: '0%', flexShrink: 1, maxWidth: 'calc(80%)' }}
+          className="hidden sm:flex sm:col-span-6 sm:flex-col sm:items-center"
         >
           <motion.div
             role="button"
@@ -370,7 +370,7 @@ export default function Hero({
           <RevealWord
             ready={ready}
             delay={0}
-            className="text-[26vw] sm:text-[20vw] md:text-[min(25cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
+            className="text-[26vw] sm:text-[20vw] lg:text-[min(20cqw,430px)] font-display font-medium text-black select-none md:whitespace-nowrap"
           >
             {bottomWord}
           </RevealWord>
@@ -427,7 +427,7 @@ export default function Hero({
           initial={{ opacity: 0, y: 24 }}
           animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.9, ease: WORD_EASE, delay: ready ? 1.7 : 0 }}
-          className="md:hidden relative mt-14 w-full aspect-16/10 overflow-hidden rounded-sm bg-neutral-200 cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          className="sm:hidden relative mt-10 w-full aspect-16/10 overflow-hidden rounded-sm bg-neutral-200 cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
         >
           <video
             src={video}

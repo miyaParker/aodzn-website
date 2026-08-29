@@ -8,6 +8,27 @@ import { HomePageContent, Project } from '../types';
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 
+// Card images come straight from Sanity's asset CDN as full-resolution
+// originals (`image.asset->url`, no size applied) — one project's source
+// upload was an uncompressed 6123x4082 screenshot (~40MB), which took long
+// enough to download/decode that its frame just showed the gradient overlay
+// with nothing behind it. Sanity's CDN accepts resize/format params on any
+// asset URL, so request a display-sized, compressed variant instead of the
+// original for every project rather than relying on each upload already
+// being web-sized.
+function sizedImageUrl(url: string, width: number) {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('w', String(width));
+    parsed.searchParams.set('q', '75');
+    parsed.searchParams.set('auto', 'format');
+    parsed.searchParams.set('fit', 'max');
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 // One full viewport of scroll "dwell" per project — the image filmstrip on
 // the right travels exactly one frame per project across that range while
 // the sticky left panel's text swaps to match whichever frame is current.
@@ -23,7 +44,7 @@ interface PortfolioSectionProps {
 }
 
 export default function PortfolioSection({ projects, content }: PortfolioSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   // The CTA button is appended to the filmstrip as one extra (short) frame
@@ -100,57 +121,63 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
   const activeProject = projects[activeIndex];
 
   return (
-    <section
-      id="works"
-      ref={sectionRef}
-      className="relative w-full bg-white text-black border-t"
-      style={{ height: `${sectionHeightVh}vh`, borderColor: '#737373' }}
-    >
-      {/* Desktop: sticky-left / scroll-synced-right scrollytelling */}
-      <div className="hidden lg:block sticky top-0 h-screen w-full overflow-hidden">
-        <div className="grid grid-cols-12 h-full">
-          <div className="col-span-4 h-full relative px-8 xl:pl-16 xl:pr-12 z-10 bg-white">
-            <div className="absolute top-10 left-8 xl:left-16">
-           
-            </div>
+    <section id="works" className="relative w-full bg-white text-black border-t" style={{ borderColor: '#737373' }}>
+      {/* Desktop: sticky-left / scroll-synced-right scrollytelling. The
+          scroll-jack height lives on this wrapper (hidden entirely on
+          mobile) rather than on the outer <section> — the mobile fallback
+          below is a plain stacked block with its own natural height, and
+          forcing the outer section to this same tall, desktop-only value
+          left it either overflowing with dead space or, with too few
+          projects, shorter than the mobile content actually needed —
+          clipping/covering the final "View all works" button under
+          whatever section came next. Same pattern as JourneySection's
+          pinRef further down this page. */}
+      <div ref={sectionRef} className="hidden lg:block relative" style={{ height: `${sectionHeightVh}vh` }}>
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <div className="grid grid-cols-12 h-full">
+            <div className="col-span-4 h-full relative px-8 xl:pl-16 xl:pr-12 z-10 bg-white">
+              <div className="absolute top-10 left-8 xl:left-16">
 
-            <div className="h-full flex flex-col justify-center gap-6 relative">
-            <p className="text-sm text-neutral-500 font-bold uppercase tracking-wider overflow-hidden mb-4">
-                <motion.span
-                  className="block"
-                  initial={{ y: '100%', opacity: 0 }}
-                  whileInView={{ y: '0%', opacity: 1 }}
-                  viewport={{ once: true, amount: 0 }}
-                  transition={{ duration: 0.7, ease: EASE }}
-                >
-                  {content.eyebrowLabel}
-                </motion.span>
-                </p>
-              <PortfolioCard project={activeProject} />
-            </div>
-
-            <div className="absolute bottom-10 left-8 xl:left-16">
-              <PortfolioClientTag project={activeProject} clientLabel={content.clientLabel} />
-            </div>
-          </div>
-
-          <div className="col-span-8 h-full relative overflow-hidden">
-            <motion.div style={{ y: filmstripY }} className="flex flex-col">
-              <div ref={introRef} className="w-full py-16">
-                <p className="font-medium text-xl sm:text-2xl xl:text-3xl text-neutral-600 leading-[140%] tracking-tight max-w-3xl">
-                  {content.introText}
-                </p>
               </div>
-              {projects.map((project) => (
-                <ImageFrame
-                  key={project.id}
-                  project={project}
-                  className="h-screen"
-                  isActive={project.id === activeProject.id}
-                  caseStudyCtaLabel={content.caseStudyCtaLabel}
-                />
-              ))}
-            </motion.div>
+
+              <div className="h-full flex flex-col justify-center gap-6 relative">
+                <p className="text-sm text-neutral-500 font-bold uppercase tracking-wider overflow-hidden mb-4">
+                  <motion.span
+                    className="block"
+                    initial={{ y: '100%', opacity: 0 }}
+                    whileInView={{ y: '0%', opacity: 1 }}
+                    viewport={{ once: true, amount: 0 }}
+                    transition={{ duration: 0.7, ease: EASE }}
+                  >
+                    {content.eyebrowLabel}
+                  </motion.span>
+                </p>
+                <PortfolioCard project={activeProject} />
+              </div>
+
+              <div className="absolute bottom-10 left-8 xl:left-16">
+                <PortfolioClientTag project={activeProject} clientLabel={content.clientLabel} />
+              </div>
+            </div>
+
+            <div className="col-span-8 h-full relative overflow-hidden">
+              <motion.div style={{ y: filmstripY }} className="flex flex-col">
+                <div ref={introRef} className="w-full py-16">
+                  <p className="font-medium text-xl sm:text-2xl xl:text-3xl text-neutral-600 leading-[140%] tracking-tight max-w-3xl">
+                    {content.introText}
+                  </p>
+                </div>
+                {projects.map((project) => (
+                  <ImageFrame
+                    key={project.id}
+                    project={project}
+                    className="h-screen"
+                    isActive={project.id === activeProject.id}
+                    caseStudyCtaLabel={content.caseStudyCtaLabel}
+                  />
+                ))}
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>
@@ -223,7 +250,7 @@ function ImageFrame({
       <div className="relative w-full h-full rounded-sm overflow-hidden">
         {project.image && (
           <motion.img
-            src={project.image}
+            src={sizedImageUrl(project.image, 1600)}
             alt={`${project.title} project preview`}
             loading="lazy"
             className="absolute inset-0 w-full h-full object-cover"

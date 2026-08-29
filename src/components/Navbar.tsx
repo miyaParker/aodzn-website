@@ -407,16 +407,17 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
         </div>
       </header>
 
-      {/* Mega menu — a full-screen takeover on medium/large screens, where
-          the whole thing (two nav columns, preview panel, bottom bar) is
-          capped to one viewport height with no scroll — nav labels use a
-          vh-based clamp() so they shrink to fit rather than pushing the
-          layout past h-screen. On mobile there's no room to shrink text
-          further, so instead of forcing a full h-screen (leaving empty
-          black space below short content) the panel is only pinned at the
-          top and sized to its own content (h-max) — capped at max-h-screen
-          with its own overflow-y-auto still in place as a fallback for
-          whenever the content itself runs taller than one viewport. */}
+      {/* Mega menu — a full-screen takeover on every breakpoint, always
+          pinned to inset-0/h-screen so it fully covers the page underneath
+          (rather than sizing to its own content) — otherwise, on a tall
+          tablet viewport where the nav content is shorter than the screen,
+          the homepage content behind would show through the gap below it.
+          On medium/large screens the whole thing (two nav columns, preview
+          panel, bottom bar) is capped to one viewport height with no
+          scroll — nav labels use a vh-based clamp() so they shrink to fit
+          rather than pushing the layout past h-screen. Smaller screens keep
+          their own overflow-y-auto as a fallback for whenever the content
+          runs taller than one viewport. */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -425,9 +426,9 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="fixed top-0 inset-x-0 h-max max-h-screen z-30 bg-white text-black flex flex-col overflow-y-auto lg:inset-0 lg:h-screen lg:overflow-hidden"
+            className="fixed inset-0 h-screen z-30 bg-white text-black flex flex-col overflow-y-auto lg:overflow-hidden"
           >
-            <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-10 xl:gap-x-16 gap-y-10 lg:items-center w-full px-5 xl:px-16 pt-24 sm:pt-28 lg:pt-20">
+            <div className="flex-1 lg:min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-10 xl:gap-x-16 gap-y-0 sm:gap-y-10 lg:items-center w-full px-5 xl:px-16 pt-24 sm:pt-28 lg:pt-20">
               {megaMenuColumns.map((column, columnIndex) => (
                 <nav key={columnIndex} className="flex flex-col lg:col-span-3 lg:justify-center">
                   {column.map((entry) => {
@@ -489,15 +490,16 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
               </div>
             </div>
 
-            {/* Full-width bar pinned to the bottom of the screen — CTA
-                stacks under the logo on mobile rather than squeezing beside
-                it, since size="lg" text is meant to run large. */}
+            {/* Full-width bar pinned to the bottom of the screen — logo is
+                hidden on mobile (CTA alone is enough there); from sm up, CTA
+                stacks under the logo rather than squeezing beside it, since
+                size="lg" text is meant to run large. */}
             <div className="w-full flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between px-5 xl:px-16 pt-6 sm:pt-8 pb-6 sm:pb-8 lg:mt-0">
               {siteSettings.logo && (
                 <img
                   src={siteSettings.logo}
                   alt={siteSettings.logoAlt}
-                  className="h-6 sm:h-7 w-auto"
+                  className="hidden sm:block h-6 sm:h-7 w-auto"
                   style={{ filter: 'brightness(0)' }}
                 />
               )}

@@ -124,7 +124,7 @@ export default function StrategySection() {
     <section id="approach" className="w-full flex">
       {/* Section label — same height as one row, sticks at the top of the
           section so each row scrolls up and intersects it in turn. */}
-      <div className="hidden sm:flex shrink-0 w-72 lg:w-[23rem] min-h-[420px] sm:min-h-[520px] bg-[#0082a8] items-center justify-center sticky top-20 self-start overflow-hidden">
+      <div className="hidden sm:flex shrink-0 w-72 lg:w-[23rem] min-h-[420px] lg:min-h-[520px] bg-[#0082a8] items-center justify-center sticky top-20 self-start overflow-hidden">
         <div className="relative flex items-center justify-center" style={{ perspective: 600 }}>
           <AnimatePresence>
             <motion.span
@@ -140,7 +140,7 @@ export default function StrategySection() {
               // tablet — text-7xl gives real breathing room from sm up to
               // lg, where the panel widens to 23rem and the font jumps back
               // up to match.
-              className="font-display font-medium text-white text-7xl lg:text-[13rem] uppercase tracking-tight leading-none whitespace-nowrap"
+              className="font-display font-medium text-white text-7xl sm:text-[10rem] xl:text-[13rem] uppercase tracking-tight leading-none whitespace-nowrap"
             >
               {QUESTION_STARTS[activeIndex]}
             </motion.span>
@@ -155,7 +155,7 @@ export default function StrategySection() {
             initialRotate={-26}
             hoverRotate={2}
             delay={0.3}
-            className="absolute -top-10 -left-10"
+            className="absolute -top-10 -left-10 w-max"
           >
             MY APPROACH
           </Tag>
@@ -168,7 +168,7 @@ export default function StrategySection() {
             key={step.word}
             ref={(el) => { rowRefs.current[index] = el; }}
             style={{ backgroundColor: step.bgAccent }}
-            className="flex flex-col sm:flex-row min-h-[420px] sm:min-h-[520px] border-b border-black/10 last:border-b-0 "
+            className="flex flex-col sm:flex-row min-h-[420px] lg:min-h-[520px] border-b border-black/10 last:border-b-0 "
           >
             {/* Headline + description */}
             <div className="flex-1 flex flex-col justify-center gap-4 px-6 sm:px-10 py-10 sm:py-16">
@@ -181,7 +181,7 @@ export default function StrategySection() {
                   inside; sm+ still hugs via w-max since desktop doesn't get
                   the extra "WHO "/"WHY "/"WHAT " prefix pushing it that long. */}
               <div className="relative w-full sm:w-max sm:max-w-full" aria-label={step.word}>
-                <h3 className="text-6xl sm:text-8xl lg:text-9xl font-display font-medium uppercase text-black leading-[0.95]">
+                <h3 className="text-6xl sm:text-7xl xl:text-9xl font-display font-medium uppercase text-black leading-[0.95]">
                   {/* The sticky sidebar (sm and up) supplies the interrogative
                       that starts the sentence — on mobile, where that panel
                       is hidden, each row has to spell out its own start or
@@ -206,7 +206,7 @@ export default function StrategySection() {
             </div>
 
             {/* Doodle */}
-            <div className="hidden lg:flex w-48 shrink-0 items-center justify-center px-6">
+            <div className="hidden xl:flex w-max shrink-0 items-center justify-center px-6">
               <StepDoodle accent={step.accent} variant={index} />
             </div>
           </div>

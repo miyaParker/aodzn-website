@@ -10,7 +10,7 @@ const BG = '#FFFFFF';
 // bgAccent, the same alternating pastels StrategySection uses for its rows,
 // so this section still reads as the same design language as the rest of
 // the site rather than a one-off.
-const GLASS_CARD_CLASS = 'rounded-md backdrop-blur-xl border border-white/50 shadow-xl shadow-black/5';
+const GLASS_CARD_CLASS = 'rounded-md backdrop-blur-xl border border-white/50';
 
 interface Testimonial {
   name: string;
@@ -28,7 +28,7 @@ const TESTIMONIALS: Testimonial[] = [
     quote: 'Abdul\'s designs don\'t just look great; they solve real problems. His ability to merge creativity with results made a huge difference for our team',
     rating: 5.0,
     photo: '/christiam-chimezie.png',
-    bgAccent: '#f2fafc',
+    bgAccent: '#e6f6fa',
   },
   {
     name: 'Chidinma Eze',
@@ -44,7 +44,7 @@ const TESTIMONIALS: Testimonial[] = [
     quote: 'Working with Abdul was seamless — he delivered creative, functional designs that boosted engagement and streamlined our product experience',
     rating: 5.0,
     photo: '/oluwatomiwa-bokin.jpeg',
-    bgAccent: '#f2fafc',
+    bgAccent: '#e6f6fa',
   },
 ];
 
