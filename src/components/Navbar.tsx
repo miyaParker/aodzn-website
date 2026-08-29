@@ -345,8 +345,7 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
                 alt={siteSettings.logoAlt}
                 className="h-7 sm:h-8 w-auto"
                 style={{
-                  filter:
-                    (isCaseStudy && !isScrolled) || mobileMenuOpen ? 'brightness(0) invert(1)' : 'brightness(0)',
+                  filter: isCaseStudy && !isScrolled && !mobileMenuOpen ? 'brightness(0) invert(1)' : 'brightness(0)',
                 }}
               />
             )}
@@ -390,7 +389,6 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
           <div className="hidden lg:flex items-center gap-2">
             <MenuToggle
               open={mobileMenuOpen}
-              light={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             />
           </div>
@@ -403,7 +401,6 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
           <div className="flex items-center gap-2 lg:hidden">
             <MenuToggle
               open={mobileMenuOpen}
-              light={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             />
           </div>
@@ -428,16 +425,15 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="fixed top-0 inset-x-0 h-max max-h-screen z-30 bg-black text-white flex flex-col overflow-y-auto lg:inset-0 lg:h-screen lg:overflow-hidden"
+            className="fixed top-0 inset-x-0 h-max max-h-screen z-30 bg-white text-black flex flex-col overflow-y-auto lg:inset-0 lg:h-screen lg:overflow-hidden"
           >
-            <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-10 xl:gap-16 w-full px-6 sm:px-10 lg:px-16 xl:px-24 pt-24 sm:pt-28 lg:pt-20">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 xl:gap-x-16 lg:flex-1">
-                {megaMenuColumns.map((column, columnIndex) => (
-                  <nav key={columnIndex} className="flex flex-col lg:justify-center">
-                    {column.map((entry) => {
+            <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-10 xl:gap-x-16 gap-y-10 lg:items-center w-full px-5 xl:px-16 pt-24 sm:pt-28 lg:pt-20">
+              {megaMenuColumns.map((column, columnIndex) => (
+                <nav key={columnIndex} className="flex flex-col lg:col-span-3 lg:justify-center">
+                  {column.map((entry) => {
                       const isActive = entry.index === activeMegaIndex;
-                      const className = `group py-2.5 sm:py-3 text-left font-display uppercase text-[clamp(2rem,7vh,5.5rem)] lg:text-[clamp(2.5rem,8vh,5.5rem)] leading-[0.95] transition-colors duration-300 flex items-center gap-4 xl:gap-6 ${
-                        isActive ? 'text-[#04a3cc]' : 'text-white hover:text-neutral-400'
+                      const className = `group py-2.5 sm:py-3 text-left font-display uppercase text-[clamp(2.5rem,8.5vh,6.5rem)] lg:text-[clamp(3rem,9.5vh,6.5rem)] leading-[0.95] transition-colors duration-300 flex items-center gap-4 xl:gap-6 ${
+                        isActive ? 'text-[#04a3cc]' : 'text-black hover:text-neutral-500'
                       }`;
                       const swatch = <NavItemSwatch label={entry.label} index={entry.index} />;
                       const motionProps = {
@@ -471,25 +467,24 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
                       );
                     })}
                   </nav>
-                ))}
-              </div>
+              ))}
 
               {/* Preview panel — shows what to expect on whichever
                   destination is currently hovered (falling back to the
                   current page), using the same gradient/icon pairing as
                   each link's own inline hover swatch. Desktop-only, since
-                  hover has no equivalent on touch. Fixed width/height
-                  (rather than stretching to fill the row) so it stays
-                  compact next to the two nav columns instead of forcing
-                  the whole menu taller than the viewport. */}
+                  hover has no equivalent on touch. Spans the remaining half
+                  of the 12-col grid (nav columns take 3+3) so the whole
+                  menu — including the preview panel — fits within one
+                  screen instead of forcing a scroll. */}
               <div
-                className="hidden lg:flex flex-col justify-between shrink-0 w-64 xl:w-80 aspect-[3/4] max-h-[52vh] rounded-2xl overflow-hidden p-6 xl:p-8"
+                className="hidden lg:flex flex-col justify-between lg:col-span-6 lg:justify-self-end aspect-[3/4] max-h-[52vh] rounded-2xl overflow-hidden p-6 xl:p-8"
                 style={{ background: NAV_PREVIEW_GRADIENTS[megaPreviewIndex % NAV_PREVIEW_GRADIENTS.length] }}
               >
                 <p className="text-sm text-white/85 leading-snug max-w-[14rem]">{megaPreviewDescription}</p>
                 <div className="flex flex-col items-start gap-3">
                   <MegaPreviewIcon className="w-10 h-10 text-white" strokeWidth={1.5} />
-                  <span className="font-display uppercase text-lg text-white">{megaPreviewLabel}</span>
+                  <span className="text-base font-medium capitalize text-white/85 leading-snug">{megaPreviewLabel}</span>
                 </div>
               </div>
             </div>
@@ -497,13 +492,13 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             {/* Full-width bar pinned to the bottom of the screen — CTA
                 stacks under the logo on mobile rather than squeezing beside
                 it, since size="lg" text is meant to run large. */}
-            <div className="w-full flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-10 lg:px-16 xl:px-24 pt-6 sm:pt-8 pb-6 sm:pb-8 lg:mt-0">
+            <div className="w-full flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between px-5 xl:px-16 pt-6 sm:pt-8 pb-6 sm:pb-8 lg:mt-0">
               {siteSettings.logo && (
                 <img
                   src={siteSettings.logo}
                   alt={siteSettings.logoAlt}
                   className="h-6 sm:h-7 w-auto"
-                  style={{ filter: 'brightness(0) invert(1)' }}
+                  style={{ filter: 'brightness(0)' }}
                 />
               )}
               <CtaButton
@@ -513,7 +508,7 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
                   onOpenContact();
                 }}
                 size="lg"
-                variant="light"
+                variant="dark"
               />
             </div>
           </motion.div>
