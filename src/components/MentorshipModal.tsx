@@ -84,6 +84,8 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
 
   const [stepIndex, setStepIndex] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) setStepIndex(0);
@@ -110,14 +112,34 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
     setStepIndex((i) => i - 1);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canAdvance) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      onClose();
-    }, 6000);
+    if (!canAdvance || submitting) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch('/api/mentorship', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) {
+        throw new Error('Request failed');
+      }
+
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        onClose();
+      }, 6000);
+    } catch {
+      setSubmitError('Something went wrong sending your application. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -306,6 +328,9 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                         <SummaryRow label="Portfolio / LinkedIn" value={formData.portfolio} onEdit={() => setStepIndex(1)} />
                         <SummaryRow label="Why mentorship" value={formData.message} onEdit={() => setStepIndex(2)} />
                       </div>
+                      {submitError && (
+                        <p className="text-sm font-medium text-red-400">{submitError}</p>
+                      )}
                     </div>
                   )}
                 </motion.div>
@@ -330,11 +355,11 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                   <button
                     key="submit-btn"
                     type="submit"
-                    disabled={!canAdvance}
-                    onClick={(e) => canAdvance && createRipple(e)}
+                    disabled={!canAdvance || submitting}
+                    onClick={(e) => canAdvance && !submitting && createRipple(e)}
                     className="py-4 sm:py-5 px-8 sm:px-10 rounded-lg bg-white text-black text-sm font-bold uppercase tracking-wide hover:bg-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 ripple-container"
                   >
-                    <span>Send application</span>
+                    <span>{submitting ? 'Sending…' : 'Send application'}</span>
                     <Send className="w-4 h-4" />
                   </button>
                 ) : (
