@@ -20,7 +20,7 @@ export default async function Page() {
     <HomeView
       siteSettings={siteSettings}
       homePage={homePage}
-      projects={projects}
+      projects={projects.slice(0, 4)}
       journalArticles={journalArticles}
       processSteps={processSteps}
     />

@@ -9,7 +9,9 @@ export const homePageType = defineType({
     { name: 'hero', title: 'Hero', default: true },
     { name: 'processTimeline', title: 'Process Timeline' },
     { name: 'process', title: 'Process Section' },
+    { name: 'strategy', title: 'Approach Section' },
     { name: 'portfolio', title: 'Portfolio Section' },
+    { name: 'testimonials', title: 'Testimonials Section' },
     { name: 'journal', title: 'Journal Section' },
     { name: 'footerCta', title: 'Footer CTA' },
     { name: 'contactModal', title: 'Contact Modal' },
@@ -103,6 +105,46 @@ export const homePageType = defineType({
       ],
     }),
     defineField({
+      name: 'strategySection',
+      title: 'Approach Section ("MY APPROACH")',
+      type: 'object',
+      group: 'strategy',
+      fields: [
+        { name: 'stickerLabel', type: 'string', description: 'Sticker pill text, e.g. "MY APPROACH"' },
+        {
+          name: 'steps',
+          title: 'Steps',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              fields: [
+                {
+                  name: 'questionStart',
+                  title: 'Question start',
+                  type: 'string',
+                  description: 'e.g. "WHO" — shown large in the sticky panel; combines with "Word" to read as one question.',
+                },
+                {
+                  name: 'word',
+                  title: 'Question tail',
+                  type: 'string',
+                  description: 'e.g. "AM I DESIGNING FOR?" — together with Question start reads as "WHO AM I DESIGNING FOR?"',
+                },
+                { name: 'tag', type: 'string', description: 'e.g. "DISCOVERY"' },
+                { name: 'description', type: 'text', rows: 3 },
+                { name: 'accent', title: 'Accent color (hex)', type: 'string', description: 'e.g. "#f59e0b"' },
+                { name: 'bgAccent', title: 'Row background color (hex)', type: 'string', description: 'e.g. "#f2fafc"' },
+              ],
+              preview: {
+                select: { title: 'word', subtitle: 'tag' },
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    defineField({
       name: 'portfolioSection',
       type: 'object',
       group: 'portfolio',
@@ -123,6 +165,50 @@ export const homePageType = defineType({
           name: 'clientLabel',
           type: 'string',
           description: 'Small label above the client name, e.g. "Client"',
+        },
+      ],
+    }),
+    defineField({
+      name: 'testimonialsSection',
+      title: 'Testimonials Section ("Client quotes")',
+      type: 'object',
+      group: 'testimonials',
+      fields: [
+        { name: 'eyebrowLabel', type: 'string', description: 'e.g. "Client quotes"' },
+        { name: 'headingLine1', type: 'string', description: 'e.g. "The work is mine."' },
+        { name: 'headingLine2', type: 'string', description: 'e.g. "The experience is theirs."' },
+        { name: 'readReviewsLabel', type: 'string', description: 'e.g. "Read all reviews"' },
+        {
+          name: 'reviewsUrl',
+          title: 'Reviews link',
+          type: 'url',
+          description: 'Leave blank to hide the "Read all reviews" link entirely.',
+        },
+        {
+          name: 'items',
+          title: 'Testimonials',
+          type: 'array',
+          of: [
+            {
+              type: 'object',
+              fields: [
+                { name: 'name', type: 'string' },
+                { name: 'company', type: 'string', description: 'e.g. "Development Lead at PlotSenseAI"' },
+                { name: 'quote', type: 'text', rows: 3 },
+                { name: 'rating', type: 'number', initialValue: 5, validation: (Rule) => Rule.min(0).max(5) },
+                { name: 'photo', type: 'image', options: { hotspot: true } },
+                {
+                  name: 'bgAccent',
+                  title: 'Card background color (hex)',
+                  type: 'string',
+                  description: 'e.g. "#e6f6fa"',
+                },
+              ],
+              preview: {
+                select: { title: 'name', subtitle: 'company', media: 'photo' },
+              },
+            },
+          ],
         },
       ],
     }),

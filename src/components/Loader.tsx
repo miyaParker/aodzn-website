@@ -70,28 +70,56 @@ interface LoaderProps {
   onComplete?: () => void;
 }
 
-// Module-scoped (not state/sessionStorage): survives client-side route
-// changes, which remount this component without re-executing the module, but
-// resets on an actual page reload, which does re-execute it. That's exactly
-// "once per landing/reload, not per navbar navigation".
-let hasPlayed = false;
+// Nav links are plain <a> tags (see Navbar.tsx), not next/link, so going
+// back to "/" from another page is a full document load that re-executes
+// this module - module-scoped state can't survive that. sessionStorage can,
+// and the Navigation Timing API tells an explicit reload apart from a plain
+// navigation, so the loader replays on reload but not when you just click
+// back to the homepage.
+const LOADER_SESSION_KEY = 'aodzn-loader-played';
+
+function isHardReload() {
+  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return entry?.type === 'reload';
+}
+
+function hasLoaderPlayed() {
+  if (isHardReload()) return false;
+  try {
+    return sessionStorage.getItem(LOADER_SESSION_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function markLoaderPlayed() {
+  try {
+    sessionStorage.setItem(LOADER_SESSION_KEY, 'true');
+  } catch {
+    // sessionStorage unavailable (private mode, etc.) - loader just replays more often
+  }
+}
 
 export default function Loader({ content, onComplete }: LoaderProps) {
   const [progress, setProgress] = useState(0);
-  const [done, setDone] = useState(hasPlayed);
+  // Starts false (matching SSR) rather than reading sessionStorage here, since
+  // that's only available on the client and reading it during render would
+  // mismatch the server-rendered markup.
+  const [done, setDone] = useState(false);
   const [cycling, setCycling] = useState(true);
   const cyclingWords = content.cyclingWords?.length ? content.cyclingWords : FALLBACK_WORDS;
   const backgroundWords = content.backgroundWords?.length ? content.backgroundWords : FALLBACK_WORDS;
 
   useEffect(() => {
-    if (hasPlayed) {
+    if (hasLoaderPlayed()) {
+      setDone(true);
       onComplete?.();
       return;
     }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
-      hasPlayed = true;
+      markLoaderPlayed();
       setDone(true);
       onComplete?.();
       return;
@@ -121,7 +149,7 @@ export default function Loader({ content, onComplete }: LoaderProps) {
         setCycling(false);
         window.setTimeout(() => {
           if (cancelled) return;
-          hasPlayed = true;
+          markLoaderPlayed();
           setDone(true);
           onComplete?.();
           document.body.style.overflow = previousOverflow;

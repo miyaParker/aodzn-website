@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { X, Sparkles, Home, Compass, Workflow, Briefcase, BookOpen, Circle, Users, GraduationCap } from 'lucide-react';
 import { createRipple } from '../lib/animations';
+import { sanityImageDimensions } from '../sanity/lib/image';
 import { NavLink, SiteSettings } from '../types';
 import CtaButton from './CtaButton';
 
@@ -340,9 +342,11 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             className="group flex items-center"
           >
             {siteSettings.logo && (
-              <img
+              <Image
                 src={siteSettings.logo}
                 alt={siteSettings.logoAlt}
+                preload
+                {...sanityImageDimensions(siteSettings.logo)}
                 className="h-7 sm:h-8 w-auto"
                 style={{
                   filter: isCaseStudy && !isScrolled && !mobileMenuOpen ? 'brightness(0) invert(1)' : 'brightness(0)',
@@ -390,6 +394,7 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             <MenuToggle
               open={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              light={isCaseStudy && !isScrolled && !mobileMenuOpen}
             />
           </div>
 
@@ -402,6 +407,7 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             <MenuToggle
               open={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              light={isCaseStudy && !isScrolled && !mobileMenuOpen}
             />
           </div>
         </div>
@@ -496,9 +502,10 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
                 size="lg" text is meant to run large. */}
             <div className="w-full flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between px-5 xl:px-16 pt-6 sm:pt-8 pb-6 sm:pb-8 lg:mt-0">
               {siteSettings.logo && (
-                <img
+                <Image
                   src={siteSettings.logo}
                   alt={siteSettings.logoAlt}
+                  {...sanityImageDimensions(siteSettings.logo)}
                   className="hidden sm:block h-6 sm:h-7 w-auto"
                   style={{ filter: 'brightness(0)' }}
                 />

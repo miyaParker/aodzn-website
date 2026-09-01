@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { AnimatePresence, motion, MotionValue, useScroll, useTransform } from 'motion/react';
 import Link from 'next/link';
 import { MapPin, Rocket, Target, TrendingUp, X } from 'lucide-react';
@@ -283,17 +284,19 @@ function IntroGallery() {
         variants={galleryRowVariants}
         className="flex items-start gap-3 sm:gap-5 px-5 xl:px-16 will-change-transform"
       >
-        {GALLERY_IMAGES.map((img) => (
+        {GALLERY_IMAGES.map((img, i) => (
           <motion.div
             key={img.src}
             variants={galleryItemVariants}
-            className={`shrink-0 w-36 sm:w-52 lg:w-64 h-64 sm:h-80 lg:h-[26rem] ${img.offset} overflow-hidden rounded-sm bg-neutral-100`}
+            className={`relative shrink-0 w-36 sm:w-52 lg:w-64 h-64 sm:h-80 lg:h-[26rem] ${img.offset} overflow-hidden rounded-sm bg-neutral-100`}
           >
-            <img
+            <Image
               src={img.src}
               alt={img.alt}
-              loading="lazy"
-              className="w-full h-full object-cover"
+              fill
+              {...(i === 0 ? { preload: true } : { loading: 'lazy' as const })}
+              sizes="(max-width: 640px) 144px, (max-width: 1024px) 208px, 256px"
+              className="object-cover"
               style={img.position ? { objectPosition: img.position } : undefined}
             />
           </motion.div>
@@ -545,11 +548,13 @@ function ServiceCard({
         {/* Always rendered (not mounted only when active) so the browser has
             it cached before the first hover, then just cross-fades in — a
             dark scrim keeps the white title/description legible over it. */}
-        <img
+        <Image
           src={service.image}
           alt=""
+          fill
           loading="lazy"
-          className={`absolute inset-0 -z-10 w-full h-full object-cover transition-opacity duration-300 ${
+          sizes="(max-width: 640px) 100vw, 33vw"
+          className={`-z-10 object-cover transition-opacity duration-300 ${
             isActive ? 'opacity-100 blur-sm' : 'opacity-0 blur-none'
           }`}
         />
@@ -620,11 +625,13 @@ function BeyondScreenSection() {
             className="flex flex-col gap-3"
           >
             <GrowRevealCard aspect="aspect-[3/4]" delay={i * 0.06}>
-              <img
+              <Image
                 src={interest.image}
                 alt={interest.label}
+                fill
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                sizes="(max-width: 640px) 50vw, 25vw"
+                className="object-cover"
               />
             </GrowRevealCard>
             <div>
@@ -992,7 +999,7 @@ function EventRecapModal({
             the card teased, just given the full width of the screen. */}
         {heroImage && (
           <div className="relative w-full h-[50vh] sm:h-[65vh] bg-neutral-900">
-            <img src={heroImage} alt={event.name} className="absolute inset-0 w-full h-full object-cover" />
+            <Image src={heroImage} alt={event.name} fill sizes="100vw" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
             {event.role && (
               <span
@@ -1032,11 +1039,13 @@ function EventRecapModal({
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {restImages.map((src, i) => (
                 <div key={src} className="relative aspect-[4/3] rounded-sm overflow-hidden bg-neutral-900">
-                  <img
+                  <Image
                     src={src}
                     alt={`${event.name} photo ${i + 2}`}
+                    fill
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    sizes="50vw"
+                    className="object-cover"
                   />
                 </div>
               ))}
@@ -1130,11 +1139,13 @@ export function SpeakingEventCard({
           visibly against them. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-900">
         {event.photos?.[0] && (
-          <img
+          <Image
             src={event.photos[0]}
             alt=""
+            fill
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-80"
+            sizes="(max-width: 1024px) 82vw, 420px"
+            className="object-cover scale-125 blur-xl opacity-80"
           />
         )}
         <div className="absolute inset-0 bg-black/30" />
@@ -1151,11 +1162,13 @@ export function SpeakingEventCard({
           re-crops to the new box instead of distorting. */}
       <div className="relative w-full min-h-0 flex-1 rounded-sm overflow-hidden bg-neutral-900 ring-1 ring-white/10">
         {event.photos?.[0] ? (
-          <img
+          <Image
             src={event.photos[0]}
             alt={event.name}
+            fill
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-105"
+            sizes="(max-width: 1024px) 82vw, 420px"
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-105"
           />
         ) : (
           <div aria-hidden="true" className="absolute inset-0 bg-neutral-800" />
@@ -1445,7 +1458,7 @@ function CommunitySection({
               >
                 {s.photo && (
                   <GrowRevealCard aspect="aspect-[4/3]" delay={0}>
-                    <img src={s.photo} alt={s.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                    <Image src={s.photo} alt={s.name} fill loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
                   </GrowRevealCard>
                 )}
                 <div className="flex flex-col gap-1">

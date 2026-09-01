@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import Navbar from '../Navbar';
@@ -105,11 +106,13 @@ export default function WorksView({ siteSettings, footerCta, contactModalContent
               className="group text-left block"
             >
               <GrowRevealCard delay={(i % 2) * 0.06}>
-                <img
+                <Image
                   src={project.image}
                   alt={`${project.title} project preview`}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  fill
+                  {...(i === 0 ? { preload: true } : { loading: 'lazy' as const })}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
               </GrowRevealCard>

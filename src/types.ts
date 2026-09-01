@@ -36,6 +36,27 @@ export interface Project {
     gallery: string[];
     video?: string;
   };
+  brandIdentity?: {
+    story?: string;
+    storyDetail?: string;
+    storyClosing?: string;
+    storyClosingDetail?: string;
+    storyHeadline?: string;
+    missionStatement?: string;
+    missionBandColor?: string;
+    principles?: { title: string; description: string }[];
+    pillars?: { label: string; description: string; color?: string }[];
+    identityHeadline?: string;
+    logoConcept?: string;
+    logoConceptDetail?: string;
+    logoConstruction?: string;
+    logoMeaning?: { keyword: string; description: string }[];
+    colorPalette?: { name: string; hex: string; role?: string }[];
+    accentBandColor?: string;
+    accentBandTextColor?: string;
+    typography?: { typefaceName?: string; description?: string; attributes?: string[] };
+    toneOfVoice?: { trait: string; description: string }[];
+  };
 }
 
 export type CursorMode = 'default' | 'hover' | 'drag' | 'view' | 'video' | 'hidden';
@@ -173,6 +194,32 @@ export interface HomePageContent {
   };
   processTimeline: { headingLines: string[]; illustrations: string[] };
   processSection: { eyebrowLabel: string; heading: string };
+  strategySection?: {
+    stickerLabel?: string;
+    steps?: {
+      questionStart: string;
+      word: string;
+      tag: string;
+      description: string;
+      accent: string;
+      bgAccent: string;
+    }[];
+  };
+  testimonialsSection?: {
+    eyebrowLabel?: string;
+    headingLine1?: string;
+    headingLine2?: string;
+    readReviewsLabel?: string;
+    reviewsUrl?: string;
+    items?: {
+      name: string;
+      company: string;
+      quote: string;
+      rating: number;
+      photo: string;
+      bgAccent: string;
+    }[];
+  };
   portfolioSection: {
     eyebrowLabel: string;
     introText: string;

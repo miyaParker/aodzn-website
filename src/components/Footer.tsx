@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { Instagram, Linkedin, Globe } from 'lucide-react';
 import { gsap } from 'gsap';
+import { sanityImageDimensions } from '../sanity/lib/image';
 import { HomePageContent, SiteSettings, SocialLink } from '../types';
 import CtaButton from './CtaButton';
 
@@ -220,9 +222,11 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
         >
           <a href={isHome ? '#home' : '/'} onClick={(e) => scrollToSection(e, '#home')} className="block">
             {siteSettings.logo && (
-              <img
+              <Image
                 src={siteSettings.logo}
                 alt={siteSettings.logoAlt}
+                {...sanityImageDimensions(siteSettings.logo)}
+                sizes="100vw"
                 className="w-full h-auto max-h-40 sm:max-h-64 lg:max-h-80"
                 style={{ filter: 'brightness(0) invert(1)' }}
               />

@@ -1,80 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
 import { HomePageContent, Project, SiteSettings } from '../../types';
-
-// Tints a project's brand hex for use as a section background — keeps every
-// color block on the page tied to that project's own palette instead of a
-// fixed set of case-study colors.
-function tint(hex: string, alpha: number) {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-// Picks black or white ink for text sitting directly on a project's brand
-// color (relative luminance per WCAG) — avoids the page silently going
-// unreadable the day a project's primaryColor/accentColor is a light tint
-// instead of the dark/saturated ones every current project happens to use.
-function ink(hex: string, alpha = 1) {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  const toLinear = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  const [ir, ig, ib] = luminance > 0.45 ? [17, 17, 17] : [255, 255, 255];
-  return `rgba(${ir}, ${ig}, ${ib}, ${alpha})`;
-}
-
-function Reveal({
-  children,
-  className,
-  style,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div className={className} style={style}>
-      {children}
-    </div>
-  );
-}
-
-// Auto-advancing carousel through a set of images, used where a single
-// static frame would otherwise sit in a grid alongside real photos. Swaps
-// the frame on an interval with a hard cut — no transition.
-function GallerySlideshow({ images, alt, className }: { images: string[]; alt: string; className?: string }) {
-  const [index, setIndex] = React.useState(0);
-
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setIndex((i) => (i + 1) % images.length);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [images.length]);
-
-  return (
-    <div className={`relative overflow-hidden bg-neutral-100 ${className ?? ''}`}>
-      <img
-        src={images[index]}
-        alt={alt}
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-    </div>
-  );
-}
+import { tint, ink, Reveal, GallerySlideshow, CaseStudyHero } from './caseStudyHelpers';
 
 interface CaseStudyViewProps {
   project: Project;
@@ -120,49 +52,11 @@ export default function CaseStudyView({
       />
 
       <main className="relative z-10">
-        {/* Hero: full-bleed dark banner with the project wordmark and
-            Sector/Year meta pinned top-left/top-right above a huge white
-            headline, matching the reference banner exactly. */}
-        <section
-          id="overview"
-          className="relative pt-36 sm:pt-44 pb-16 sm:pb-20 px-5 xl:px-16 overflow-hidden"
-          style={{ backgroundColor: accentColor }}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-8 sm:gap-4 mb-8 sm:mb-10">
-            <span
-              className="font-display font-medium uppercase tracking-wide text-4xl sm:text-5xl"
-              style={{ color: primaryColor }}
-            >
-              {project.title}
-            </span>
-
-            <div className="flex items-center gap-12 sm:gap-16">
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm sm:text-base font-bold uppercase tracking-widest" style={{ color: primaryColor }}>
-                  Sector
-                </span>
-                <span className="text-lg sm:text-xl font-semibold" style={{ color: ink(accentColor) }}>{project.domain}</span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm sm:text-base font-bold uppercase tracking-widest" style={{ color: primaryColor }}>
-                  Year
-                </span>
-                <span className="text-lg sm:text-xl font-semibold" style={{ color: ink(accentColor) }}>{project.year}</span>
-              </div>
-            </div>
-          </div>
-
-          <h1
-            className="font-medium text-base sm:text-lg lg:text-4xl leading-[1.3] tracking-tight max-w-2xl"
-            style={{ fontFamily: 'var(--font-sans)', color: ink(accentColor) }}
-          >
-            {project.subtitle}
-          </h1>
-        </section>
+        <CaseStudyHero project={project} />
 
         {/* The Challenge: left column pins in place while the right
             column's image/paragraph stack scrolls past it. */}
-        <section id="challenge" className="lg:grid lg:grid-cols-2">
+        <section id="challenge" className="lg:grid lg:grid-cols-2 mb-2">
           <div
             className="lg:sticky lg:top-0 lg:h-screen flex flex-col"
             style={{ backgroundColor: tint(primaryColor, 0.08) }}
@@ -177,9 +71,9 @@ export default function CaseStudyView({
             </div>
           </div>
 
-          <div className="flex flex-col gap-10 pb-16 lg:pb-24">
-            <Reveal className="aspect-[2.7/2] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <div className="flex flex-col gap-10">
+            <Reveal className="relative aspect-[2.7/2] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
             </Reveal>
             <Reveal className="px-5 xl:px-16">
               <p className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 leading-relaxed">{cs.overview}</p>
@@ -187,8 +81,8 @@ export default function CaseStudyView({
             <Reveal className="px-5 xl:px-16">
               <p className="text-lg text-neutral-700 leading-relaxed">{cs.challenge}</p>
             </Reveal>
-            <Reveal className="aspect-[2.7/2] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-[2.7/2] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
             </Reveal>
           </div>
         </section>
@@ -214,11 +108,11 @@ export default function CaseStudyView({
             project's asset folder, filling the beat that used to be the
             pull quote. */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4">
-          <Reveal className="aspect-[3/4] overflow-hidden bg-neutral-100">
-            <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <Reveal className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+            <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
           </Reveal>
-          <Reveal className="aspect-[3/4] overflow-hidden bg-neutral-100">
-            <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <Reveal className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+            <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
           </Reveal>
           <Reveal className="aspect-[3/4]">
             <GallerySlideshow images={cs.gallery} alt={galleryAlt} className="w-full h-full" />
@@ -260,15 +154,15 @@ export default function CaseStudyView({
             </div>
           </div>
 
-          <div className="flex flex-col gap-10 pb-16 lg:pb-24">
-            <Reveal className="aspect-[4/3] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <div className="flex flex-col gap-10">
+            <Reveal className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
             </Reveal>
             <Reveal className="px-5 xl:px-16">
               <p className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 leading-relaxed">{cs.solution}</p>
             </Reveal>
-            <Reveal className="aspect-[4/3] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
             </Reveal>
           </div>
         </section>
@@ -278,37 +172,37 @@ export default function CaseStudyView({
             grid with a full-bleed shot, a pair, a trio, then an
             asymmetric pair. */}
         <section className="p-4 flex flex-col gap-4">
-          <Reveal className="aspect-[21/9] overflow-hidden bg-neutral-100">
-            <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <Reveal className="relative aspect-[21/9] overflow-hidden bg-neutral-100">
+            <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="100vw" className="object-cover" />
           </Reveal>
           <div className="grid grid-cols-2 gap-4">
-            <Reveal className="aspect-square overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-square overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
             </Reveal>
-            <Reveal className="aspect-square overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-square overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
             </Reveal>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <Reveal className="aspect-[3/4] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
             </Reveal>
-            <Reveal className="aspect-[3/4] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
             </Reveal>
-            <Reveal className="aspect-[3/4] overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
             </Reveal>
           </div>
-          <Reveal className="aspect-[21/9] overflow-hidden bg-neutral-100">
-            <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+          <Reveal className="relative aspect-[21/9] overflow-hidden bg-neutral-100">
+            <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="100vw" className="object-cover" />
           </Reveal>
           <div className="grid grid-cols-3 gap-4 h-80 sm:h-96">
-            <Reveal className="col-span-2 h-full overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative col-span-2 h-full overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 66vw" className="object-cover" />
             </Reveal>
-            <Reveal className="col-span-1 h-full overflow-hidden bg-neutral-100">
-              <img src={nextImg()} alt={galleryAlt} loading="lazy" className="w-full h-full object-cover" />
+            <Reveal className="relative col-span-1 h-full overflow-hidden bg-neutral-100">
+              <Image src={nextImg()} alt={galleryAlt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
             </Reveal>
           </div>
         </section>

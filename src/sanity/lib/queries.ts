@@ -36,6 +36,10 @@ const projectProjection = /* groq */ `{
     "features": caseStudy.features,
     "gallery": caseStudy.gallery[].asset->url,
     "video": caseStudy.video.asset->url
+  },
+  "brandIdentity": {
+    ...brandIdentity,
+    "logoConstruction": brandIdentity.logoConstruction.asset->url
   }
 }`
 
@@ -149,6 +153,13 @@ export const HOME_PAGE_QUERY = defineQuery(`
     "processTimeline": {
       ...processTimeline,
       "illustrations": processTimeline.illustrations[].asset->url
+    },
+    "testimonialsSection": {
+      ...testimonialsSection,
+      "items": testimonialsSection.items[]{
+        ...,
+        "photo": photo.asset->url
+      }
     },
     "showreelModal": {
       ...showreelModal,

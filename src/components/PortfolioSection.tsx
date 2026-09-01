@@ -1,33 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'motion/react';
 import Link from 'next/link';
 import PortfolioCard, { PortfolioClientTag } from './PortfolioCard';
 import { HomePageContent, Project } from '../types';
 
-const EASE = [0.76, 0, 0.24, 1] as const;
+const MotionImage = motion.create(Image);
 
-// Card images come straight from Sanity's asset CDN as full-resolution
-// originals (`image.asset->url`, no size applied) — one project's source
-// upload was an uncompressed 6123x4082 screenshot (~40MB), which took long
-// enough to download/decode that its frame just showed the gradient overlay
-// with nothing behind it. Sanity's CDN accepts resize/format params on any
-// asset URL, so request a display-sized, compressed variant instead of the
-// original for every project rather than relying on each upload already
-// being web-sized.
-function sizedImageUrl(url: string, width: number) {
-  try {
-    const parsed = new URL(url);
-    parsed.searchParams.set('w', String(width));
-    parsed.searchParams.set('q', '75');
-    parsed.searchParams.set('auto', 'format');
-    parsed.searchParams.set('fit', 'max');
-    return parsed.toString();
-  } catch {
-    return url;
-  }
-}
+const EASE = [0.76, 0, 0.24, 1] as const;
 
 // One full viewport of scroll "dwell" per project — the image filmstrip on
 // the right travels exactly one frame per project across that range while
@@ -249,11 +231,13 @@ function ImageFrame({
     >
       <div className="relative w-full h-full rounded-sm overflow-hidden">
         {project.image && (
-          <motion.img
-            src={sizedImageUrl(project.image, 1600)}
+          <MotionImage
+            src={project.image}
             alt={`${project.title} project preview`}
+            fill
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
+            sizes="(max-width: 1024px) 100vw, 66vw"
+            className="object-cover"
             animate={{
               filter: isActive ? 'blur(0px) brightness(1)' : 'blur(24px) brightness(0.25)',
               scale: isActive ? 1 : 1.1,
@@ -265,8 +249,8 @@ function ImageFrame({
 
         <div className="absolute inset-0 flex items-center justify-center gap-3 sm:gap-4 px-6">
           {project.logo ? (
-            <div className="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-sm overflow-hidden bg-white flex items-center justify-center p-1.5">
-              <img src={project.logo} alt="" className="w-full h-full object-contain" />
+            <div className="relative w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-sm overflow-hidden bg-white flex items-center justify-center p-1.5">
+              <Image src={project.logo} alt="" fill sizes="48px" className="object-contain" />
             </div>
           ) : (
             <div

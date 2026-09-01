@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import CaseStudyView from '../../../components/views/CaseStudyView';
+import BrandCaseStudyView from '../../../components/views/BrandCaseStudyView';
 import { getHomePage, getProjectBySlug, getProjectSlugs, getSiteSettings } from '../../../sanity/lib/fetch';
 
 export async function generateStaticParams() {
@@ -38,8 +39,10 @@ export default async function Page({
 
   if (!project) notFound();
 
+  const View = project.type === 'Branding' ? BrandCaseStudyView : CaseStudyView;
+
   return (
-    <CaseStudyView
+    <View
       project={project}
       siteSettings={siteSettings}
       footerCta={homePage.footerCta}

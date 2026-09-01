@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { motion, useScroll, useTransform, MotionValue } from 'motion/react';
 import { ArrowUpRight, Star } from 'lucide-react';
+import { HomePageContent } from '../types';
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 const BG = '#FFFFFF';
@@ -21,7 +23,9 @@ interface Testimonial {
   bgAccent: string;
 }
 
-const TESTIMONIALS: Testimonial[] = [
+// Shown only until Sanity's `homePage.testimonialsSection` has items — keeps
+// the section intact for anyone viewing before the CMS content is filled in.
+const FALLBACK_TESTIMONIALS: Testimonial[] = [
   {
     name: 'Christian Chimezie',
     company: 'Development Lead at PlotSenseAI',
@@ -49,7 +53,7 @@ const TESTIMONIALS: Testimonial[] = [
 ];
 
 // Eyebrow label — same treatment as PortfolioSection's eyebrowLabel.
-function SectionEyebrow() {
+function SectionEyebrow({ label }: { label: string }) {
   return (
     <p className="text-sm text-neutral-500 font-bold uppercase tracking-wider overflow-hidden mb-3">
       <motion.span
@@ -59,13 +63,13 @@ function SectionEyebrow() {
         viewport={{ once: true, amount: 0 }}
         transition={{ duration: 0.7, ease: EASE }}
       >
-        Client quotes
+        {label}
       </motion.span>
     </p>
   );
 }
 
-function SectionHeading() {
+function SectionHeading({ line1, line2 }: { line1: string; line2: string }) {
   return (
     <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[1.05]">
       <span className="block overflow-hidden">
@@ -76,7 +80,7 @@ function SectionHeading() {
           viewport={{ once: true, amount: 0 }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          The work is mine.
+          {line1}
         </motion.span>
       </span>
       <span className="block overflow-hidden">
@@ -87,14 +91,14 @@ function SectionHeading() {
           viewport={{ once: true, amount: 0 }}
           transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
         >
-          The experience is theirs.
+          {line2}
         </motion.span>
       </span>
     </h2>
   );
 }
 
-function ReadReviewsLink({ reviewsUrl }: { reviewsUrl: string }) {
+function ReadReviewsLink({ reviewsUrl, label }: { reviewsUrl: string; label: string }) {
   return (
     <a
       href={reviewsUrl}
@@ -102,7 +106,7 @@ function ReadReviewsLink({ reviewsUrl }: { reviewsUrl: string }) {
       rel="noopener noreferrer"
       className="group inline-flex items-center gap-2 shrink-0 text-sm font-mono uppercase tracking-widest text-black/70 hover:text-black transition-colors border-b border-black/30 hover:border-black pb-1"
     >
-      Read all reviews
+      {label}
       <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
     </a>
   );
@@ -112,9 +116,12 @@ function CardBody({ testimonial }: { testimonial: Testimonial }) {
   return (
     <>
       <div className="flex items-center gap-3">
-        <img
+        <Image
           src={testimonial.photo}
           alt={testimonial.name}
+          width={56}
+          height={56}
+          loading="lazy"
           className="w-12 h-12 xl:w-14 xl:h-14 rounded-full object-cover shrink-0 ring-2 ring-white/60"
         />
         <div>
@@ -135,14 +142,35 @@ function CardBody({ testimonial }: { testimonial: Testimonial }) {
 }
 
 interface TestimonialsSectionProps {
-  reviewsUrl?: string;
+  content?: HomePageContent['testimonialsSection'];
 }
 
-export default function TestimonialsSection({ reviewsUrl }: TestimonialsSectionProps) {
+export default function TestimonialsSection({ content }: TestimonialsSectionProps) {
+  const testimonials = content?.items?.length ? content.items : FALLBACK_TESTIMONIALS;
+  const eyebrowLabel = content?.eyebrowLabel || 'Client quotes';
+  const headingLine1 = content?.headingLine1 || 'The work is mine.';
+  const headingLine2 = content?.headingLine2 || 'The experience is theirs.';
+  const readReviewsLabel = content?.readReviewsLabel || 'Read all reviews';
+  const reviewsUrl = content?.reviewsUrl;
+
   return (
     <section id="testimonials" className="relative w-full text-[#111111]" style={{ backgroundColor: BG }}>
-      <DesktopTrack reviewsUrl={reviewsUrl} />
-      <MobileStack reviewsUrl={reviewsUrl} />
+      <DesktopTrack
+        testimonials={testimonials}
+        eyebrowLabel={eyebrowLabel}
+        headingLine1={headingLine1}
+        headingLine2={headingLine2}
+        readReviewsLabel={readReviewsLabel}
+        reviewsUrl={reviewsUrl}
+      />
+      <MobileStack
+        testimonials={testimonials}
+        eyebrowLabel={eyebrowLabel}
+        headingLine1={headingLine1}
+        headingLine2={headingLine2}
+        readReviewsLabel={readReviewsLabel}
+        reviewsUrl={reviewsUrl}
+      />
     </section>
   );
 }
@@ -152,7 +180,16 @@ export default function TestimonialsSection({ reviewsUrl }: TestimonialsSectionP
 // drives the cards sideways instead of the page. Heading, waveform, and
 // cards all share the one pinned h-screen frame so the whole section reads
 // at a glance — card height is capped to leave room for the heading above it.
-function DesktopTrack({ reviewsUrl }: { reviewsUrl?: string }) {
+interface TrackProps {
+  testimonials: Testimonial[];
+  eyebrowLabel: string;
+  headingLine1: string;
+  headingLine2: string;
+  readReviewsLabel: string;
+  reviewsUrl?: string;
+}
+
+function DesktopTrack({ testimonials, eyebrowLabel, headingLine1, headingLine2, readReviewsLabel, reviewsUrl }: TrackProps) {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrollDistance, setScrollDistance] = useState(0);
@@ -195,10 +232,10 @@ function DesktopTrack({ reviewsUrl }: { reviewsUrl?: string }) {
           className="px-5 xl:px-16 pt-10 sm:pt-12 flex items-start justify-between gap-8"
         >
           <div>
-            <SectionEyebrow />
-            <SectionHeading />
+            <SectionEyebrow label={eyebrowLabel} />
+            <SectionHeading line1={headingLine1} line2={headingLine2} />
           </div>
-          {reviewsUrl && <div className="mt-4"><ReadReviewsLink reviewsUrl={reviewsUrl} /></div>}
+          {reviewsUrl && <div className="mt-4"><ReadReviewsLink reviewsUrl={reviewsUrl} label={readReviewsLabel} /></div>}
         </motion.div>
 
         <div className="flex-1 flex items-center overflow-hidden mt-6 sm:mt-8">
@@ -207,12 +244,12 @@ function DesktopTrack({ reviewsUrl }: { reviewsUrl?: string }) {
             style={{ x: trackX }}
             className="flex items-start gap-8 xl:gap-10 pl-[33.333vw] pr-[38vw] will-change-transform"
           >
-            {TESTIMONIALS.map((testimonial, index) => (
+            {testimonials.map((testimonial, index) => (
               <TestimonialCard
                 key={testimonial.name}
                 testimonial={testimonial}
                 index={index}
-                count={TESTIMONIALS.length}
+                count={testimonials.length}
                 scrollYProgress={scrollYProgress}
                 isDimmed={hoveredIndex !== null && hoveredIndex !== index}
                 onHoverChange={(hovered) => setHoveredIndex(hovered ? index : null)}
@@ -273,18 +310,18 @@ function TestimonialCard({
 // scroll-jacking, since hijacking vertical scroll doesn't translate to touch,
 // and no horizontal swipe either (a swipeable row can hide later cards from
 // anyone who doesn't think to swipe).
-function MobileStack({ reviewsUrl }: { reviewsUrl?: string }) {
+function MobileStack({ testimonials, eyebrowLabel, headingLine1, headingLine2, readReviewsLabel, reviewsUrl }: TrackProps) {
   return (
     <div className="lg:hidden px-6 sm:px-10 pt-20 pb-16 flex flex-col gap-8">
       <div>
-        <SectionEyebrow />
-        <SectionHeading />
+        <SectionEyebrow label={eyebrowLabel} />
+        <SectionHeading line1={headingLine1} line2={headingLine2} />
       </div>
 
-      {reviewsUrl && <ReadReviewsLink reviewsUrl={reviewsUrl} />}
+      {reviewsUrl && <ReadReviewsLink reviewsUrl={reviewsUrl} label={readReviewsLabel} />}
 
       <div className="flex flex-col gap-5">
-        {TESTIMONIALS.map((testimonial) => (
+        {testimonials.map((testimonial) => (
           <div
             key={testimonial.name}
             style={{ backgroundColor: testimonial.bgAccent }}

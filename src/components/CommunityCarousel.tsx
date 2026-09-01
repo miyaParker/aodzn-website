@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { motion, MotionValue, useMotionValue, useScroll, useTransform } from 'motion/react';
 
 // Shared design language for every "community effort" section (Speaking,
@@ -100,7 +101,7 @@ export function CommunityCard({ index, accent, title, details, items }: Communit
 
         {active && (
           <div
-            className="relative shrink-0 w-full max-w-sm mx-auto h-80 sm:h-[28rem] lg:h-full lg:max-w-md pb-4 sm:pb-6"
+            className="relative shrink-0 w-full max-w-sm mx-0 lg:mx-auto h-80 sm:h-[28rem] lg:h-full lg:max-w-md pb-4 sm:pb-6"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
@@ -109,7 +110,7 @@ export function CommunityCard({ index, accent, title, details, items }: Communit
                 cycling," not motion on the photo itself. */}
             <div className="relative w-full h-full rounded-md overflow-hidden bg-black/10">
               {active.image ? (
-                <img src={active.image} alt={active.caption} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+                <Image src={active.image} alt={active.caption} fill loading="lazy" sizes="(max-width: 1024px) 384px, 448px" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center bg-black text-center p-6">
                   <span className="font-display font-medium text-5xl sm:text-6xl text-white">{active.caption}</span>
@@ -185,24 +186,44 @@ export interface CommunitySectionSpec {
 // it, which keeps running independently) — the current section rotates and
 // lifts away in the last stretch of its own scroll window, revealing the
 // next section's card, which was already sitting in place underneath.
+//
+// Desktop-only: the peel/rotate/scale transforms are driven off scroll
+// progress through a fixed-height pinned track, which assumes the card's
+// own content fits one screen. On mobile each card's content (title +
+// index + details + photo carousel, stacked in a single column) routinely
+// runs taller than the viewport, but the pinned track clips everything to
+// `h-screen overflow-hidden` — so the animation just cut content off rather
+// than scrolling to it. Below lg, skip the pin/scroll-jack entirely and lay
+// the same cards out in normal document flow instead — same look, but
+// scrollable and un-clipped.
 export function CommunityStack({ sections }: { sections: CommunitySectionSpec[] }) {
   const pinRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] });
   const total = sections.length;
 
   return (
-    <div id="community-stack" ref={pinRef} className="relative" style={{ height: `${total * 100}vh` }}>
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+    <div id="community-stack">
+      <div ref={pinRef} className="relative hidden lg:block" style={{ height: `${total * 100}vh` }}>
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          {sections.map((section, i) => (
+            <StackedCommunityCard
+              key={i}
+              index={i}
+              total={total}
+              scrollYProgress={scrollYProgress}
+              items={section.items}
+              title={section.title}
+              details={section.details}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="lg:hidden flex flex-col divide-y divide-black/10">
         {sections.map((section, i) => (
-          <StackedCommunityCard
-            key={i}
-            index={i}
-            total={total}
-            scrollYProgress={scrollYProgress}
-            items={section.items}
-            title={section.title}
-            details={section.details}
-          />
+          <div key={i} className="min-h-screen">
+            <CommunityCard index={i + 1} items={section.items} title={section.title} details={section.details} />
+          </div>
         ))}
       </div>
     </div>

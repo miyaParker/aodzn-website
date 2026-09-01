@@ -96,12 +96,40 @@
       "Bash(curl -s http://localhost:3000/about -o /tmp/about21.html)",
       "Bash(curl -s http://localhost:3000/about -o /tmp/about22.html)",
       "Bash(curl -s http://localhost:3000/about -o /tmp/about23.html)",
-      "Bash(python3 -c ' *)"
+      "Bash(python3 -c ' *)",
+      "Bash(find /private/tmp/claude-502 -iname \"*.png\" -o -iname \"*.jpg\" -o -iname \"*.jpeg\" 2>/dev/null | grep -v scratchpad; echo \"---recent downloads---\"; find ~/Downloads -mtime -1 -type f 2>/dev/null | head -20; echo \"---recent desktop---\"; find ~/Desktop -mtime -1 -type f 2>/dev/null | head -20)",
+      "Read(//Users/cchub-karen/Downloads/**)",
+      "Read(//Users/cchub-karen/Desktop/**)",
+      "Bash(ls public/; echo \"---downloads full---\"; ls -la ~/Downloads | grep -iE \"viii|8tech|brand\")",
+      "Bash(find /private/tmp/claude-502 -iname \"*.png\" -o -iname \"*.jpg\" -o -iname \"*.jpeg\" -o -iname \"*.webp\" 2>/dev/null; echo \"---\"; find /tmp -maxdepth 3 -mmin -120 \\\\\\( -iname \"*.png\" -o -iname \"*.jpg\" -o -iname \"*.jpeg\" \\\\\\) 2>/dev/null; echo \"---clipboard dirs---\"; find ~/Library/Caches -iname \"*claude*\" -maxdepth 3 -mmin -180 2>/dev/null | head -20)",
+      "Read(//Users/cchub-karen/Library/Caches/**)",
+      "Bash(python3 -m pip install --quiet --break-system-packages pillow)",
+      "Bash(pip3 install *)",
+      "Bash(node \"/private/tmp/claude-502/-Users-cchub-karen-Documents-Projects-personal-aodzn-website/56404604-789b-42d5-b11b-fc616d8e7bec/scratchpad/create-viii.js\")",
+      "Bash(cp \"/private/tmp/claude-502/-Users-cchub-karen-Documents-Projects-personal-aodzn-website/56404604-789b-42d5-b11b-fc616d8e7bec/scratchpad/create-viii.js\" ./create-viii.tmp.js)",
+      "Bash(node create-viii.tmp.js)",
+      "Bash(mv create-viii.tmp.js create-viii.tmp.cjs)",
+      "Bash(node create-viii.tmp.cjs)",
+      "Bash(rm -f create-viii.tmp.cjs *)",
+      "Bash(lsof -i :3001 -sTCP:LISTEN)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000/works/viii-technologies)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3001/works/viii-technologies)",
+      "Bash(npx --yes playwright screenshot --viewport-size=1400,1000 --full-page --wait-for-timeout=3000 http://localhost:3000/works/viii-technologies /private/tmp/claude-502/-Users-cchub-karen-Documents-Projects-personal-aodzn-website/56404604-789b-42d5-b11b-fc616d8e7bec/scratchpad/viii-full.png)",
+      "Bash(curl -s \"http://localhost:3000/works/viii-technologies\")",
+      "Bash(curl -sI \"https://cdn.sanity.io/images/5otksy4j/production/17a64484d1154bc15d5e82eea7e7171ba78bdf0d-488x1114.png\")",
+      "Bash(curl -sI \"https://cdn.sanity.io/images/5otksy4j/production/e10b7e2f493376da33ea23a2a8be2ad10452029b-1181x1114.png\")",
+      "Bash(curl -s -o /private/tmp/claude-502/-Users-cchub-karen-Documents-Projects-personal-aodzn-website/56404604-789b-42d5-b11b-fc616d8e7bec/scratchpad/apparel-cdn.png https://cdn.sanity.io/images/5otksy4j/production/17a64484d1154bc15d5e82eea7e7171ba78bdf0d-488x1114.png)",
+      "Bash(curl -s -o /private/tmp/claude-502/-Users-cchub-karen-Documents-Projects-personal-aodzn-website/56404604-789b-42d5-b11b-fc616d8e7bec/scratchpad/web-cdn.png https://cdn.sanity.io/images/5otksy4j/production/e10b7e2f493376da33ea23a2a8be2ad10452029b-1181x1114.png)",
+      "Bash(npm root *)",
+      "Bash(npx --yes node -e \"console.log\\(require.resolve\\('playwright'\\)\\)\")",
+      "Bash(find ~/.npm/_npx -maxdepth 2 -iname \"*playwright*\" 2>/dev/null | head; find /Users/cchub-karen/Library/Caches/npm -iname \"*playwright*\" -maxdepth 3 2>/dev/null | head)",
+      "Read(//Users/cchub-karen/.npm/_npx/**)"
     ],
     "additionalDirectories": [
       "/private/tmp",
       "/Users/cchub-karen/Documents/Projects/personal/aodzn-website/src/app/works",
-      "/Users/cchub-karen/Documents/Projects/personal/aodzn-website/src/app/journal"
+      "/Users/cchub-karen/Documents/Projects/personal/aodzn-website/src/app/journal",
+      "/Users/cchub-karen/Documents/Projects/personal/aodzn-website"
     ]
   }
 }

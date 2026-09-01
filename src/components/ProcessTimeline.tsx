@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
+import { sanityImageDimensions } from '../sanity/lib/image';
 import { HomePageContent } from '../types';
 
 const EASE = [0.76, 0, 0.24, 1] as const;
@@ -44,9 +46,11 @@ export default function ProcessTimeline({ content }: ProcessTimelineProps) {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               className="flex items-center justify-center shrink-0"
             >
-              <img
+              <Image
                 src={illustration}
                 alt=""
+                {...sanityImageDimensions(illustration)}
+                sizes="(max-width: 640px) 160px, (max-width: 1024px) 224px, 256px"
                 className="w-40 sm:w-56 lg:w-64 h-auto"
               />
             </motion.div>

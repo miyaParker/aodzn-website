@@ -3,12 +3,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Tag from './Tag';
+import { HomePageContent } from '../types';
 
 const WORD_EASE = [0.76, 0, 0.24, 1] as const;
 const ENTER_DURATION = 0.7;
 const EXIT_DURATION = 0.25;
 
 interface Step {
+  questionStart: string;
   word: string;
   tag: string;
   description: string;
@@ -16,11 +18,14 @@ interface Step {
   bgAccent: string;
 }
 
+// Shown only until Sanity's `homePage.strategySection` has steps — keeps the
+// section intact for anyone viewing before the CMS content is filled in.
 // `word` is only the tail of each question — the sticky panel supplies the
 // interrogative (WHO/WHY/WHAT) that starts it, so the two columns read as
 // one sentence together: "WHO" + "AM I DESIGNING FOR?".
-const STEPS: Step[] = [
+const FALLBACK_STEPS: Step[] = [
   {
+    questionStart: 'WHO',
     word: 'AM I DESIGNING FOR?',
     tag: 'DISCOVERY',
     description: 'I explore the people, needs, behaviours, goals, and context behind the problem, building a deeper understanding of who I\'m designing for and what their experience actually looks like.',
@@ -28,6 +33,7 @@ const STEPS: Step[] = [
     bgAccent: '#f2fafc',
   },
   {
+    questionStart: 'WHY',
     word: 'DOES THIS MATTER?',
     tag: 'CLARITY',
     description: 'I connect what I\'ve learned to the problem at hand, uncovering the needs and opportunities that matter most and making sure I\'m solving something meaningful, relevant, and worth pursuing.',
@@ -35,6 +41,7 @@ const STEPS: Step[] = [
     bgAccent: '#e6f6fa',
   },
   {
+    questionStart: 'WHAT',
     word: 'COULD THIS BECOME?',
     tag: 'DIRECTION',
     description: 'I turn my understanding into a clear and purposeful direction, bringing together the insights, possibilities, and constraints to shape a product experience that has somewhere meaningful to go.',
@@ -42,11 +49,6 @@ const STEPS: Step[] = [
     bgAccent: '#f2fafc',
   },
 ];
-
-// One interrogative per row, in the same order as STEPS — the sticky panel
-// cycles to whichever word matches the row currently under the fold, and
-// its own row's `word` above finishes that same sentence.
-const QUESTION_STARTS = ['WHO', 'WHY', 'WHAT'];
 
 function StepDoodle({ accent, variant }: { accent: string; variant: number }) {
   return (
@@ -83,7 +85,15 @@ function StepDoodle({ accent, variant }: { accent: string; variant: number }) {
   );
 }
 
-export default function StrategySection() {
+interface StrategySectionProps {
+  content?: HomePageContent['strategySection'];
+}
+
+export default function StrategySection({ content }: StrategySectionProps) {
+  const steps = content?.steps?.length ? content.steps : FALLBACK_STEPS;
+  const stickerLabel = content?.stickerLabel || 'MY APPROACH';
+  const questionStarts = steps.map((step) => step.questionStart);
+
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -142,7 +152,7 @@ export default function StrategySection() {
               // up to match.
               className="font-display font-medium text-white text-7xl sm:text-[10rem] xl:text-[13rem] uppercase tracking-tight leading-none whitespace-nowrap"
             >
-              {QUESTION_STARTS[activeIndex]}
+              {questionStarts[activeIndex]}
             </motion.span>
           </AnimatePresence>
 
@@ -157,13 +167,13 @@ export default function StrategySection() {
             delay={0.3}
             className="absolute -top-10 -left-10 w-max"
           >
-            MY APPROACH
+            {stickerLabel}
           </Tag>
         </div>
       </div>
 
       <div className="flex-1 flex flex-col">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <div
             key={step.word}
             ref={(el) => { rowRefs.current[index] = el; }}
@@ -186,7 +196,7 @@ export default function StrategySection() {
                       that starts the sentence — on mobile, where that panel
                       is hidden, each row has to spell out its own start or
                       the question reads as a sentence fragment. */}
-                  <span className="sm:hidden">{QUESTION_STARTS[index]} </span>
+                  <span className="sm:hidden">{questionStarts[index]} </span>
                   {step.word}
                 </h3>
                 <Tag
@@ -207,7 +217,7 @@ export default function StrategySection() {
 
             {/* Doodle */}
             <div className="hidden xl:flex w-max shrink-0 items-center justify-center px-6">
-              <StepDoodle accent={step.accent} variant={index} />
+              <StepDoodle accent={step.accent} variant={index % 3} />
             </div>
           </div>
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Facebook, Linkedin, Link2, Mail, Twitter } from 'lucide-react';
 import Navbar from '../Navbar';
@@ -148,11 +149,13 @@ function RelatedArticles({ articles }: { articles: JournalArticle[] }) {
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-neutral-950">
               {related.heroImage ? (
-                <img
+                <Image
                   src={related.heroImage}
                   alt={related.title}
+                  fill
                   loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               ) : (
                 <div
@@ -236,10 +239,13 @@ export default function JournalArticleView({
 
         <div className="relative w-screen left-1/2 right-1/2 -mx-[50vw] aspect-[21/9] mt-8 sm:mt-10 overflow-hidden">
           {article.heroImage ? (
-            <img
+            <Image
               src={article.heroImage}
               alt={article.title}
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              preload
+              sizes="100vw"
+              className="object-cover"
             />
           ) : (
             <div aria-hidden="true" className="absolute inset-0" style={{ background: article.gradient }} />
@@ -306,8 +312,8 @@ export default function JournalArticleView({
                   <figure className="my-2">
                     <div className={`grid gap-4 ${article.gallery!.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                       {article.gallery!.map((src, gi) => (
-                        <div key={gi} className="aspect-[3/4] overflow-hidden rounded-sm bg-neutral-100">
-                          <img src={src} alt={article.title} loading="lazy" className="w-full h-full object-cover" />
+                        <div key={gi} className="relative aspect-[3/4] overflow-hidden rounded-sm bg-neutral-100">
+                          <Image src={src} alt={article.title} fill loading="lazy" sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" />
                         </div>
                       ))}
                     </div>

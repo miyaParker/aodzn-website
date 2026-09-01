@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { Project } from '../types';
 
@@ -73,8 +74,8 @@ export function PortfolioClientTag({ project, clientLabel }: { project: Project;
           className="flex items-center gap-3"
         >
           {project.logo ? (
-            <div className="w-10 h-10 shrink-0 rounded-sm overflow-hidden bg-white flex items-center justify-center p-1.5">
-              <img src={project.logo} alt="" className="w-full h-full object-contain" />
+            <div className="relative w-10 h-10 shrink-0 rounded-sm overflow-hidden bg-white flex items-center justify-center p-1.5">
+              <Image src={project.logo} alt="" fill sizes="40px" className="object-contain" />
             </div>
           ) : (
             <div

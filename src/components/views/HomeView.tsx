@@ -76,7 +76,7 @@ export default function HomeView({
 
         <ProcessTimeline content={homePage.processTimeline} />
 
-        <StrategySection />
+        <StrategySection content={homePage.strategySection} />
 
         <ProcessAccordionSection steps={processSteps} content={homePage.processSection} />
 
@@ -86,7 +86,7 @@ export default function HomeView({
 
         <PortfolioSection projects={projects} content={homePage.portfolioSection} />
 
-        <TestimonialsSection />
+        <TestimonialsSection content={homePage.testimonialsSection} />
 
         <JournalSection articles={journalArticles} content={homePage.journalSection} />
       </main>
