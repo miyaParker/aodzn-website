@@ -432,11 +432,15 @@ export default function Navbar({ siteSettings, onOpenContact, onOpenShowreel, na
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease: EASE }}
-            className="fixed inset-0 h-screen z-30 bg-white text-black flex flex-col overflow-y-auto lg:overflow-hidden"
+            className="fixed inset-0 h-max z-30 bg-white text-black flex flex-col overflow-y-auto lg:overflow-hidden"
           >
-            <div className="flex-1 lg:min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-0 lg:gap-x-10 xl:gap-x-16 gap-y-0 sm:gap-y-10 lg:items-center w-full px-5 xl:px-16 pt-24 sm:pt-28 lg:pt-20">
+            <div className="flex-1 lg:min-h-screen grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-0 lg:gap-x-10 xl:gap-x-16 gap-y-0 lg:items-center w-full px-5 xl:px-16 pt-24 sm:pt-28 lg:pt-20">
               {megaMenuColumns.map((column, columnIndex) => (
-                <nav key={columnIndex} className="flex flex-col lg:col-span-3 lg:justify-center">
+                <nav key={columnIndex} className="flex flex-col lg:col-span-3 lg:justify-center"
+                style={{
+                  paddingBottom: columnIndex === 1 ? '20px' : '0',
+                }}
+                >
                   {column.map((entry) => {
                       const isActive = entry.index === activeMegaIndex;
                       const className = `group py-2.5 sm:py-3 text-left font-display uppercase text-[clamp(1.75rem,6.5vh,3rem)] sm:text-[clamp(2.5rem,8.5vh,6.5rem)] lg:text-[clamp(3rem,9.5vh,6.5rem)] leading-[0.95] transition-colors duration-300 flex items-center gap-4 xl:gap-6 ${

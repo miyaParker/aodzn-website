@@ -125,6 +125,11 @@ export default function Loader({ content, onComplete }: LoaderProps) {
       return;
     }
 
+    // Marked as played immediately (not on completion) so navigating away
+    // in-app before the intro finishes doesn't leave the flag unset and
+    // cause the loader to replay on every return trip to the homepage.
+    markLoaderPlayed();
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -149,7 +154,6 @@ export default function Loader({ content, onComplete }: LoaderProps) {
         setCycling(false);
         window.setTimeout(() => {
           if (cancelled) return;
-          markLoaderPlayed();
           setDone(true);
           onComplete?.();
           document.body.style.overflow = previousOverflow;
