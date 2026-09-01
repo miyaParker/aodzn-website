@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { heroVideoReady } from '../lib/heroVideoReady';
 import { HomePageContent } from '../types';
@@ -58,7 +58,11 @@ function ProgressBar({ progress }: { progress: number }) {
           transition={{ duration: 0.25, ease: 'easeOut' }}
         />
       </div>
-      <span className="font-display font-medium text-white text-4xl sm:text-6xl md:text-8xl lg:text-[200px] tabular-nums my-0! py-0! leading-[1]!">
+      {/* Font sizes here are picked to equal the bar's own h-* height in px at
+          each breakpoint (leading-[1] makes line-height == font-size, so the
+          text box height == font-size) - otherwise the two drift out of sync
+          independently and the number no longer matches the bar's height. */}
+      <span className="font-display font-medium text-white text-[64px] sm:text-8xl md:text-9xl lg:text-[200px] tabular-nums my-0! py-0! leading-[1]!">
         {Math.round(progress)}%
       </span>
     </div>
@@ -100,6 +104,14 @@ function markLoaderPlayed() {
   }
 }
 
+// useEffect fires after the browser has already painted, so on a repeat
+// visit the "already played" bail-out below still shows one painted frame
+// of the loader (plus its 0.9s exit slide) before disappearing - a visible
+// flash. useLayoutEffect runs before that paint instead. (SSR can't run
+// either hook, so this just aliases to useEffect there - React would only
+// warn about useLayoutEffect on the server, which never actually executes.)
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 export default function Loader({ content, onComplete }: LoaderProps) {
   const [progress, setProgress] = useState(0);
   // Starts false (matching SSR) rather than reading sessionStorage here, since
@@ -107,21 +119,36 @@ export default function Loader({ content, onComplete }: LoaderProps) {
   // mismatch the server-rendered markup.
   const [done, setDone] = useState(false);
   const [cycling, setCycling] = useState(true);
+  // When bailing out because the loader already played, the exit transition
+  // needs to be instant rather than the full 0.9s slide-up - otherwise a
+  // repeat homepage visit still visibly plays the slide-away before
+  // vanishing, even though the progress/video logic never runs. This has to
+  // be state (not a ref): AnimatePresence captures exit props from the last
+  // render where the element was still mounted, so `done` and this flag
+  // can't flip in the same render - the effect below commits skipExit on
+  // its own first, then a second layout effect flips `done` once that's
+  // landed, so the exiting instance's own transition already reads 0.
+  const [skipExit, setSkipExit] = useState(false);
   const cyclingWords = content.cyclingWords?.length ? content.cyclingWords : FALLBACK_WORDS;
   const backgroundWords = content.backgroundWords?.length ? content.backgroundWords : FALLBACK_WORDS;
 
-  useEffect(() => {
-    if (hasLoaderPlayed()) {
+  useIsomorphicLayoutEffect(() => {
+    if (skipExit) {
       setDone(true);
       onComplete?.();
+    }
+  }, [skipExit]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (hasLoaderPlayed()) {
+      setSkipExit(true);
       return;
     }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       markLoaderPlayed();
-      setDone(true);
-      onComplete?.();
+      setSkipExit(true);
       return;
     }
 
@@ -179,6 +206,19 @@ export default function Loader({ content, onComplete }: LoaderProps) {
       cancelled = true;
       window.clearInterval(progressTimer);
       document.body.style.overflow = previousOverflow;
+      // A real cross-page navigation destroys this JS context outright and
+      // never reaches this cleanup, so in production this only runs if the
+      // component is genuinely unmounted before finishing. In dev, though,
+      // React Strict Mode always mounts every effect twice - immediately
+      // cleaning up the first (throwaway) pass - so without this, that
+      // throwaway pass's markLoaderPlayed() call above would permanently
+      // mark the loader played before the real, lasting pass ever runs,
+      // making it skip itself on every visit, including the very first.
+      try {
+        sessionStorage.removeItem(LOADER_SESSION_KEY);
+      } catch {
+        // sessionStorage unavailable - nothing to revert
+      }
     };
   }, []);
 
@@ -188,7 +228,7 @@ export default function Loader({ content, onComplete }: LoaderProps) {
         <motion.div
           initial={{ y: 0 }}
           exit={{ y: '-100%' }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: skipExit ? 0 : 0.9, ease: [0.76, 0, 0.24, 1] }}
           className="fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden"
         >
           {/* Tiled background word texture */}

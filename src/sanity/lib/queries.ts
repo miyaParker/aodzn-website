@@ -122,6 +122,25 @@ export const SPEAKING_EVENTS_QUERY = defineQuery(`
 
 export const ABOUT_PAGE_QUERY = defineQuery(`
   *[_type == "aboutPage"][0]{
+    hero,
+    "gallery": {
+      "images": gallery.images[]{
+        "src": image.asset->url,
+        alt,
+        focalPosition
+      }
+    },
+    story,
+    "services": {
+      ...services,
+      "items": services.items[]{
+        number,
+        name,
+        description,
+        "image": image.asset->url
+      }
+    },
+    mentorshipModal,
     speakingSection,
     "mentorship": {
       ...mentorship,

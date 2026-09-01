@@ -125,7 +125,42 @@ export interface BootcampStat {
   photo?: string;
 }
 
+export interface AboutGalleryImage {
+  src: string;
+  alt?: string;
+  focalPosition?: string;
+}
+
+export interface AboutServiceItem {
+  number: string;
+  name: string;
+  description: string;
+  image: string;
+}
+
+export interface MentorshipModalContent {
+  progressOptions?: string[];
+  heading?: string;
+  progressQuestion?: string;
+  nameLabel?: string;
+  namePlaceholder?: string;
+  emailLabel?: string;
+  emailPlaceholder?: string;
+  portfolioLabel?: string;
+  portfolioPlaceholder?: string;
+  messageLabel?: string;
+  messagePlaceholder?: string;
+  submitLabel?: string;
+  successHeading?: string;
+  successMessage?: string;
+}
+
 export interface AboutPageContent {
+  hero?: { headlineLine1?: string; headlineLine2?: string; intro?: string };
+  gallery?: { images?: AboutGalleryImage[] };
+  story?: { paragraph?: string; tags?: string[] };
+  services?: { eyebrowLabel?: string; heading?: string; intro?: string; items?: AboutServiceItem[] };
+  mentorshipModal?: MentorshipModalContent;
   speakingSection?: { eyebrowLabel?: string; heading?: string };
   mentorship?: {
     eyebrowLabel?: string;
@@ -227,7 +262,7 @@ export interface HomePageContent {
     caseStudyCtaLabel: string;
     clientLabel: string;
   };
-  journalSection: { eyebrowLabel: string; sectionTitle: string };
+  journalSection: { eyebrowLabel: string; sectionTitle: string; viewAllLabel?: string };
   footerCta: { heading: string; headingHighlight: string; subtext: string; ctaLabel: string };
   contactModal: {
     eyebrow: string;

@@ -15,7 +15,7 @@ import CtaButton from '../CtaButton';
 import CustomCursor from '../CustomCursor';
 import { applyMagneticEffect } from '../../lib/animations';
 import { CommunityItem, CommunityStack } from '../CommunityCarousel';
-import { AboutPageContent, BootcampStat, HomePageContent, MentorshipStat, MentorshipTestimonial, SiteSettings, SpeakingEvent } from '../../types';
+import { AboutGalleryImage, AboutPageContent, AboutServiceItem, BootcampStat, HomePageContent, MentorshipStat, MentorshipTestimonial, SiteSettings, SpeakingEvent } from '../../types';
 import JournalListView from './JournalListView';
 
 export const EASE = [0.76, 0, 0.24, 1] as const;
@@ -25,14 +25,20 @@ export const EASE = [0.76, 0, 0.24, 1] as const;
 // each one's own top margin, not from varying box heights, so the row reads
 // as a shuffled photo wall. `position` overrides the default center crop for
 // object-cover, for images where the subject isn't centered in frame.
-const GALLERY_IMAGES = [
-  { src: '/abdul.jpeg', alt: 'Abdul', offset: 'mt-0', position: 'center 68%' },
-  { src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80', alt: 'Group portrait', offset: 'mt-16 sm:mt-20' },
-  { src: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80', alt: 'Creative studio work', offset: 'mt-6 sm:mt-8' },
-  { src: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=800&q=80', alt: 'Workspace flat lay', offset: 'mt-20 sm:mt-24' },
-  { src: 'https://images.unsplash.com/photo-1541746972996-4e0b0f43e02a?auto=format&fit=crop&w=800&q=80', alt: 'Portrait, candid', offset: 'mt-2 sm:mt-3' },
-  { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80', alt: 'Candid smile', offset: 'mt-12 sm:mt-14' },
+// Shown only until Sanity's `aboutPage.gallery.images` has entries.
+const FALLBACK_GALLERY_IMAGES: AboutGalleryImage[] = [
+  { src: '/abdul.jpeg', alt: 'Abdul', focalPosition: 'center 68%' },
+  { src: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80', alt: 'Group portrait' },
+  { src: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80', alt: 'Creative studio work' },
+  { src: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&w=800&q=80', alt: 'Workspace flat lay' },
+  { src: 'https://images.unsplash.com/photo-1541746972996-4e0b0f43e02a?auto=format&fit=crop&w=800&q=80', alt: 'Portrait, candid' },
+  { src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80', alt: 'Candid smile' },
 ];
+
+// Staggered top-margin per position — purely a layout rhythm, not editorial
+// content, so it stays in code and cycles by index regardless of how many
+// images the CMS provides.
+const GALLERY_OFFSETS = ['mt-0', 'mt-16 sm:mt-20', 'mt-6 sm:mt-8', 'mt-20 sm:mt-24', 'mt-2 sm:mt-3', 'mt-12 sm:mt-14'];
 
 const MARQUEE_WORDS = [
   'PRODUCT DESIGN',
@@ -47,7 +53,8 @@ const MARQUEE_WORDS = [
 // Free Unsplash placeholders (same convention as GALLERY_IMAGES/
 // FALLBACK_SPEAKING_EVENTS above) — shown only behind whichever card is
 // active, under a dark scrim so the white title/description stay legible.
-const SERVICES = [
+// Shown only until Sanity's `aboutPage.services.items` has entries.
+const FALLBACK_SERVICES: AboutServiceItem[] = [
   {
     number: '01',
     name: 'Product Thinking',
@@ -204,7 +211,13 @@ export function RevealLine({ text, delay = 0 }: { text: string; delay?: number }
 // Mirrors the journal page's hero exactly: centered, breadcrumb-led, the
 // same size tokens (text-7xl/9xl/10rem, natural case, no uppercase forcing),
 // with `animate` (not `whileInView`) since it's the first thing on the page.
-function AboutHero() {
+function AboutHero({ content }: { content?: AboutPageContent['hero'] }) {
+  const headlineLine1 = content?.headlineLine1 || 'Design that earns';
+  const headlineLine2 = content?.headlineLine2 || 'its keep.';
+  const intro =
+    content?.intro ||
+    'I turn ambiguous problems into products people actually use, businesses can rely on, and teams are proud to put into the world.';
+
   return (
     <section className="relative px-5 xl:px-16 pb-16 sm:pb-20 overflow-hidden">
       <div className="w-full text-center">
@@ -216,7 +229,7 @@ function AboutHero() {
               animate={{ y: '0%', opacity: 1 }}
               transition={{ duration: 0.9, ease: EASE }}
             >
-              Design that earns
+              {headlineLine1}
             </motion.span>
           </span>
           <span className="block overflow-hidden">
@@ -226,7 +239,7 @@ function AboutHero() {
               animate={{ y: '0%', opacity: 1 }}
               transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
             >
-              its keep.
+              {headlineLine2}
             </motion.span>
           </span>
         </h1>
@@ -238,8 +251,7 @@ function AboutHero() {
             animate={{ y: '0%', opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
           >
-            I turn ambiguous problems into products people actually use, businesses can rely
-            on, and teams are proud to put into the world.
+            {intro}
           </motion.p>
         </div>
       </div>
@@ -266,7 +278,8 @@ const galleryItemVariants = {
 // Not pinned/scroll-jacked like the journey track further down the page —
 // this section just flows in normal scroll, with the row drifting rightward
 // as it passes through the viewport (scroll progress mapped straight to x).
-function IntroGallery() {
+function IntroGallery({ images }: { images?: AboutGalleryImage[] }) {
+  const galleryImages = images?.length ? images : FALLBACK_GALLERY_IMAGES;
   const sectionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -284,20 +297,20 @@ function IntroGallery() {
         variants={galleryRowVariants}
         className="flex items-start gap-3 sm:gap-5 px-5 xl:px-16 will-change-transform"
       >
-        {GALLERY_IMAGES.map((img, i) => (
+        {galleryImages.map((img, i) => (
           <motion.div
             key={img.src}
             variants={galleryItemVariants}
-            className={`relative shrink-0 w-36 sm:w-52 lg:w-64 h-64 sm:h-80 lg:h-[26rem] ${img.offset} overflow-hidden rounded-sm bg-neutral-100`}
+            className={`relative shrink-0 w-36 sm:w-52 lg:w-64 h-64 sm:h-80 lg:h-[26rem] ${GALLERY_OFFSETS[i % GALLERY_OFFSETS.length]} overflow-hidden rounded-sm bg-neutral-100`}
           >
             <Image
               src={img.src}
-              alt={img.alt}
+              alt={img.alt || ''}
               fill
               {...(i === 0 ? { preload: true } : { loading: 'lazy' as const })}
               sizes="(max-width: 640px) 144px, (max-width: 1024px) 208px, 256px"
               className="object-cover"
-              style={img.position ? { objectPosition: img.position } : undefined}
+              style={img.focalPosition ? { objectPosition: img.focalPosition } : undefined}
             />
           </motion.div>
         ))}
@@ -333,13 +346,9 @@ function SkillsMarquee({ words }: { words: string[] }) {
 // neutral-500 for the de-emphasized phrases) as the paragraph scrolls
 // through view — a progress-driven reveal rather than the single
 // whileInView fade used elsewhere on this page.
-const STORY_PARAGRAPHS = [
-  "I started with brand. Product design made me look closer — at people, problems, and purpose. Today, I work where visual craft meets product thinking, turning good ideas into experiences that work as well as they look.",
-];
-const STORY_TOKENS: { text: string; dim?: boolean }[][] = STORY_PARAGRAPHS.map((paragraph) =>
-  paragraph.split(' ').map((text) => ({ text }))
-);
-const STORY_TOKEN_COUNT = STORY_TOKENS.reduce((sum, tokens) => sum + tokens.length, 0);
+// Shown only until Sanity's `aboutPage.story.paragraph` is filled in.
+const FALLBACK_STORY_PARAGRAPH =
+  "I started with brand. Product design made me look closer — at people, problems, and purpose. Today, I work where visual craft meets product thinking, turning good ideas into experiences that work as well as they look.";
 
 // Same floating-sticker treatment as the old bio section's tags — scattered
 // around the text rather than in a fixed column, so positions are just
@@ -351,10 +360,14 @@ const STORY_TOKEN_COUNT = STORY_TOKENS.reduce((sum, tokens) => sum + tokens.leng
 // Pale tints of the site's own accent hues (#04a3cc, #f59e0b, #A5CD04) —
 // same convention SERVICES uses above — rather than the full-saturation
 // colors, so the stickers read as soft accents next to the black text.
-const STORY_TAGS = [
-  { word: 'STRATEGY', bg: '#04a3cc', color: '#FFFFFF', corner: 'top-0 left-0 -translate-x-[35%] -translate-y-[35%]' },
-  { word: 'PROTOTYPES', bg: '#f59e0b', color: '#111111', corner: 'top-0 right-0 translate-x-[30%] -translate-y-[20%]' },
-  { word: 'PIXELS', bg: '#A5CD04', color: '#111111', corner: 'bottom-0 left-0 -translate-x-[30%] translate-y-[25%]' },
+// Only the `word` is editorial (from `aboutPage.story.tags`, matched by
+// index) — color/corner placement stays in code since it's styling, not
+// content, and always expects exactly 3 entries.
+const FALLBACK_STORY_TAGS = ['STRATEGY', 'PROTOTYPES', 'PIXELS'];
+const STORY_TAG_STYLES = [
+  { bg: '#04a3cc', color: '#FFFFFF', corner: 'top-0 left-0 -translate-x-[35%] -translate-y-[35%]' },
+  { bg: '#f59e0b', color: '#111111', corner: 'top-0 right-0 translate-x-[30%] -translate-y-[20%]' },
+  { bg: '#A5CD04', color: '#111111', corner: 'bottom-0 left-0 -translate-x-[30%] translate-y-[25%]' },
 ];
 
 function StoryWord({
@@ -376,14 +389,15 @@ function StoryWord({
   );
 }
 
-function StorySection() {
+function StorySection({ paragraph, tags }: { paragraph?: string; tags?: string[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start 0.9', 'end 0.3'],
   });
 
-  let tokenOffset = 0;
+  const storyTokens = (paragraph || FALLBACK_STORY_PARAGRAPH).split(' ').map((text) => ({ text }));
+  const storyTagWords = tags?.length ? tags : FALLBACK_STORY_TAGS;
 
   return (
     <section id="story" className="px-5 xl:px-16 py-20 sm:py-28">
@@ -395,35 +409,27 @@ function StorySection() {
           ref={containerRef}
           className="flex flex-col gap-6 font-display font-medium text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.1]"
         >
-          {STORY_TOKENS.map((paragraphTokens, p) => {
-            const startOffset = tokenOffset;
-            tokenOffset += paragraphTokens.length;
-            return (
-              <p key={p} className="flex flex-wrap justify-center gap-x-2.5 gap-y-1">
-                {paragraphTokens.map((token, i) => (
-                  <StoryWord
-                    key={i}
-                    text={token.text}
-                    dim={!!token.dim}
-                    progress={scrollYProgress}
-                    range={[
-                      (startOffset + i) / STORY_TOKEN_COUNT,
-                      (startOffset + i + 1) / STORY_TOKEN_COUNT,
-                    ]}
-                  />
-                ))}
-              </p>
-            );
-          })}
+          <p className="flex flex-wrap justify-center gap-x-2.5 gap-y-1">
+            {storyTokens.map((token, i) => (
+              <StoryWord
+                key={i}
+                text={token.text}
+                dim={false}
+                progress={scrollYProgress}
+                range={[i / storyTokens.length, (i + 1) / storyTokens.length]}
+              />
+            ))}
+          </p>
         </div>
 
-        {STORY_TAGS.map((tag, i) => {
+        {storyTagWords.map((word, i) => {
+          const style = STORY_TAG_STYLES[i % STORY_TAG_STYLES.length];
           const rotate = (i - 1) * 12;
           return (
-            <div key={tag.word} className={`hidden lg:block absolute ${tag.corner}`}>
+            <div key={word} className={`hidden lg:block absolute ${style.corner}`}>
               <Tag
-                bgColor={tag.bg}
-                textColor={tag.color}
+                bgColor={style.bg}
+                textColor={style.color}
                 size="md"
                 rotate={rotate}
                 initialRotate={rotate}
@@ -433,7 +439,7 @@ function StorySection() {
                 float
                 style={{ animationDelay: `${i * 0.6}s` }}
               >
-                {tag.word}
+                {word}
               </Tag>
             </div>
           );
@@ -446,18 +452,24 @@ function StorySection() {
 // Title up top, plain text cards in a row below — unlike the
 // sticky-left/scrolling-right layout this replaced, nothing here is
 // scroll-jacked or measured via JS.
-function ServicesSection() {
+function ServicesSection({ content }: { content?: AboutPageContent['services'] }) {
   // First card is active by default; hovering any card makes it the active
   // one instead (and it stays that way until another card is hovered —
   // not a hover-only reveal that reverts on mouse-leave).
   const [activeIndex, setActiveIndex] = useState(0);
+  const services = content?.items?.length ? content.items : FALLBACK_SERVICES;
+  const eyebrowLabel = content?.eyebrowLabel || 'Services';
+  const heading = content?.heading || 'Where I add value.';
+  const intro =
+    content?.intro ||
+    "Whether you're starting from a blank page or refining something that already works, these are the three areas clients bring me in for most often.";
 
   return (
     <section id="services" className="relative w-full bg-white text-black px-5 xl:px-16 py-20">
       <div className="max-w-2xl">
-        <SectionEyebrow text="Services" />
+        <SectionEyebrow text={eyebrowLabel} />
         <h2 className="font-display font-medium text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] text-black">
-          <RevealLine text="Where I add value." />
+          <RevealLine text={heading} />
         </h2>
 
         <div className="mt-4 overflow-hidden">
@@ -468,14 +480,13 @@ function ServicesSection() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            Whether you're starting from a blank page or refining something that already works,
-            these are the three areas clients bring me in for most often.
+            {intro}
           </motion.p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-12 sm:mt-16">
-        {SERVICES.map((service, i) => (
+        {services.map((service, i) => (
           <ServiceCard
             key={service.number}
             service={service}
@@ -504,7 +515,7 @@ function ServiceCard({
   isActive,
   onHover,
 }: {
-  service: (typeof SERVICES)[number];
+  service: AboutServiceItem;
   delay: number;
   isActive: boolean;
   onHover: () => void;
@@ -1533,12 +1544,12 @@ export default function AboutView({
           </nav>
         </div>
 
-        <AboutHero />
-        <IntroGallery />
+        <AboutHero content={aboutPage?.hero} />
+        <IntroGallery images={aboutPage?.gallery?.images} />
 
         {/* Marquee hidden for now. */}
-        <StorySection />
-        <ServicesSection />
+        <StorySection paragraph={aboutPage?.story?.paragraph} tags={aboutPage?.story?.tags} />
+        <ServicesSection content={aboutPage?.services} />
         <CommunitySection aboutPage={aboutPage} speakingEvents={speakingEventsToShow} onOpenMentorship={() => setMentorshipOpen(true)} />
         {/* <BeyondScreenSection /> */}
 
@@ -1553,7 +1564,7 @@ export default function AboutView({
         projectContactEmail={siteSettings.projectContactEmail}
       />
 
-      <MentorshipModal isOpen={mentorshipOpen} onClose={() => setMentorshipOpen(false)} />
+      <MentorshipModal isOpen={mentorshipOpen} onClose={() => setMentorshipOpen(false)} content={aboutPage?.mentorshipModal} />
     </div>
   );
 }

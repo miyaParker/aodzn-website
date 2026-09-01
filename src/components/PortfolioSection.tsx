@@ -6,7 +6,7 @@ import { motion, useScroll, useTransform, useMotionValueEvent } from 'motion/rea
 import Link from 'next/link';
 import PortfolioCard, { PortfolioClientTag } from './PortfolioCard';
 import { HomePageContent, Project } from '../types';
-
+import CtaButton from './CtaButton';
 const MotionImage = motion.create(Image);
 
 const EASE = [0.76, 0, 0.24, 1] as const;
@@ -38,7 +38,7 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
   // dwell reserved in both the section height and the transform's range —
   // otherwise the filmstrip would run out of scroll distance before the
   // button comes into view.
-  const ctaRef = useRef<HTMLButtonElement | null>(null);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
   const [ctaVh, setCtaVh] = useState(0);
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
               </div>
             </div>
 
-            <div className="col-span-8 h-full relative overflow-hidden">
+            <div className="col-span-8 h-full flex flex-col relative overflow-hidden">
               <motion.div style={{ y: filmstripY }} className="flex flex-col">
                 <div ref={introRef} className="w-full py-16">
                   <p className="font-medium text-xl sm:text-2xl xl:text-3xl text-neutral-600 leading-[140%] tracking-tight max-w-3xl">
@@ -158,6 +158,10 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
                     caseStudyCtaLabel={content.caseStudyCtaLabel}
                   />
                 ))}
+
+                <div ref={ctaRef} className="w-full p-2">
+                  <CtaButton label={content.viewAllLabel} href="/works" size="lg" variant="accent" className="w-full justify-center" />
+                </div>
               </motion.div>
             </div>
           </div>
@@ -195,13 +199,8 @@ export default function PortfolioSection({ projects, content }: PortfolioSection
             </div>
           ))}
         </div>
-        <div className="p-4 sm:p-6">
-          <button
-            onClick={() => document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth' })}
-            className="w-full py-5 rounded-sm bg-[#04a3cc] text-black text-sm font-bold uppercase tracking-widest hover:brightness-110 transition-all"
-          >
-            {content.viewAllLabel}
-          </button>
+        <div className="p-2">
+          <CtaButton label={content.viewAllLabel} href="/works" size="lg" variant="accent" className="w-full justify-center" />
         </div>
       </div>
     </section>

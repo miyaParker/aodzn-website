@@ -219,6 +219,11 @@ export const homePageType = defineType({
       fields: [
         { name: 'eyebrowLabel', type: 'string', description: 'e.g. "Latest Writing"' },
         { name: 'sectionTitle', type: 'string', description: 'e.g. "Journal"' },
+        {
+          name: 'viewAllLabel',
+          type: 'string',
+          description: 'Black CTA button, far right of the section header. e.g. "View All"',
+        },
       ],
     }),
     defineField({

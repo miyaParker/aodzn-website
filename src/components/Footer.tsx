@@ -118,10 +118,10 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
           </motion.span>
         </p>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 lg:gap-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 sm:gap-0">
           <h2
             ref={headingRef}
-            className="text-7xl sm:text-9xl lg:text-[11rem] font-display font-medium uppercase leading-[0.85] text-black"
+            className="text-7xl sm:text-8xl lg:text-[7rem] xl:text-[10rem] font-display font-medium uppercase leading-[0.85] text-black"
           >
             <span ref={lineRef} className="block">{footerCta.heading}</span>
             <span ref={highlightRef} className="block">{footerCta.headingHighlight}</span>
@@ -227,7 +227,7 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
                 alt={siteSettings.logoAlt}
                 {...sanityImageDimensions(siteSettings.logo)}
                 sizes="100vw"
-                className="w-full h-auto max-h-40 sm:max-h-64 lg:max-h-80"
+                className="w-full h-auto max-h-40 sm:max-h-52 lg:max-h-64 xl:max-h-74"
                 style={{ filter: 'brightness(0) invert(1)' }}
               />
             )}

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { HomePageContent, JournalArticle } from '../types';
+import CtaButton from './CtaButton';
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 const PREVIEW_HEIGHT = 200;
@@ -57,28 +58,34 @@ export default function JournalSection({ articles, content }: JournalSectionProp
   return (
     <section id="journal" className="relative w-full bg-white text-black" style={{ borderColor: '#737373' }}>
       <div className="px-6 sm:px-10 lg:px-16 pt-24 sm:pt-32 pb-24 sm:pb-32">
-      <p className="text-sm text-neutral-500 font-bold uppercase tracking-wider overflow-hidden mb-4">
-                <motion.span
-                  className="block"
-                  initial={{ y: '100%', opacity: 0 }}
-                  whileInView={{ y: '0%', opacity: 1 }}
-                  viewport={{ once: true, amount: 0 }}
-                  transition={{ duration: 0.7, ease: EASE }}
-                >
-                  {content.eyebrowLabel}
-                </motion.span>
-              </p>
-        <h2 className="font-display text-6xl sm:text-7xl lg:text-8xl leading-none overflow-hidden">
-          <motion.span
-            className="block"
-            initial={{ y: '100%', opacity: 0 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-            transition={{ duration: 0.9, ease: EASE }}
-          >
-            {content.sectionTitle}
-          </motion.span>
-        </h2>
+      <div className="flex items-end justify-between gap-6 flex-wrap">
+        <div>
+          <p className="text-sm text-neutral-500 font-bold uppercase tracking-wider overflow-hidden mb-4">
+                  <motion.span
+                    className="block"
+                    initial={{ y: '100%', opacity: 0 }}
+                    whileInView={{ y: '0%', opacity: 1 }}
+                    viewport={{ once: true, amount: 0 }}
+                    transition={{ duration: 0.7, ease: EASE }}
+                  >
+                    {content.eyebrowLabel}
+                  </motion.span>
+                </p>
+          <h2 className="font-display text-6xl sm:text-7xl lg:text-8xl leading-none overflow-hidden">
+            <motion.span
+              className="block"
+              initial={{ y: '100%', opacity: 0 }}
+              whileInView={{ y: '0%', opacity: 1 }}
+              viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+              transition={{ duration: 0.9, ease: EASE }}
+            >
+              {content.sectionTitle}
+            </motion.span>
+          </h2>
+        </div>
+
+        <CtaButton label={content.viewAllLabel || 'View All'} href="/journal" variant="dark" size="md" />
+      </div>
 
         <div ref={listRef} className="relative mt-14 sm:mt-20 border-t border-black/10">
           {articles.map((article, index) => (

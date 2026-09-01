@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
-import { sanityImageDimensions } from '../../sanity/lib/image';
 import { HomePageContent, Project, SiteSettings } from '../../types';
 import { tint, shade, ink, Reveal, CaseStudyHero } from './caseStudyHelpers';
 
@@ -252,16 +251,18 @@ export default function BrandCaseStudyView({
 
               {brand?.logoConstruction && (
                 <Reveal className="flex flex-col">
-                  <Image
-                    src={brand.logoConstruction}
-                    alt={`${project.title} logo construction`}
-                    loading="lazy"
-                    {...sanityImageDimensions(brand.logoConstruction)}
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="w-full h-auto"
-                  />
+                  <div className="relative aspect-[4/3] overflow-hidden bg-neutral-100">
+                    <Image
+                      src={brand.logoConstruction}
+                      alt={`${project.title} logo construction`}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
                   <span
-                    className="px-5 xl:px-16 py-4 text-sm sm:text-base font-extrabold uppercase tracking-tight"
+                    className="px-5 xl:px-16 pt-10 pb-2 text-2xl sm:text-3xl font-extrabold uppercase tracking-tight"
                     style={{ color: accentBandColor }}
                   >
                     Logo Construction
@@ -270,7 +271,11 @@ export default function BrandCaseStudyView({
               )}
 
               {!!brand?.logoMeaning?.length && (
-                <Reveal className="mx-5 xl:mx-16 grid grid-cols-2 sm:grid-cols-3 border-t border-l border-black/10">
+                <Reveal
+                  className={`mx-5 xl:mx-16 grid grid-cols-2 sm:grid-cols-3 border-t border-l border-black/10 ${
+                    brand?.logoConstruction ? '-mt-8' : ''
+                  }`}
+                >
                   {brand.logoMeaning.map((m) => (
                     <div key={m.keyword} className="flex flex-col gap-1 p-4 border-r border-b border-black/10">
                       <span className="uppercase text-xl sm:text-2xl font-bold tracking-tight" style={{ color: accentBandColor }}>

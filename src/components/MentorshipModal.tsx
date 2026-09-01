@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, CheckCircle2, ChevronLeft, ArrowRight, Check } from 'lucide-react';
 import { createRipple } from '../lib/animations';
+import { MentorshipModalContent } from '../types';
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 
 interface MentorshipModalProps {
   isOpen: boolean;
   onClose: () => void;
+  content?: MentorshipModalContent;
 }
 
 // Same four-step, one-question-per-screen shape as ContactModal — kept as
@@ -19,7 +21,8 @@ interface MentorshipModalProps {
 const STEPS = ['progress', 'details', 'message', 'summary'] as const;
 type Step = (typeof STEPS)[number];
 
-const PROGRESS_OPTIONS = [
+// Shown only until Sanity's `aboutPage.mentorshipModal.progressOptions` has entries.
+const FALLBACK_PROGRESS_OPTIONS = [
   'Just starting out',
   'Early career (0–2 years)',
   'Mid-level (2–5 years)',
@@ -73,7 +76,22 @@ function SummaryRow({ label, value, onEdit }: { label: string; value: string; on
   );
 }
 
-export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProps) {
+export default function MentorshipModal({ isOpen, onClose, content }: MentorshipModalProps) {
+  const progressOptions = content?.progressOptions?.length ? content.progressOptions : FALLBACK_PROGRESS_OPTIONS;
+  const heading = content?.heading || "Let's get you mentored.";
+  const progressQuestion = content?.progressQuestion || 'Where are you in your design journey right now?';
+  const nameLabel = content?.nameLabel || 'Name';
+  const namePlaceholder = content?.namePlaceholder || 'Your full name';
+  const emailLabel = content?.emailLabel || 'Email';
+  const emailPlaceholder = content?.emailPlaceholder || 'you@example.com';
+  const portfolioLabel = content?.portfolioLabel || 'Portfolio / LinkedIn';
+  const portfolioPlaceholder = content?.portfolioPlaceholder || 'e.g. link to your work';
+  const messageLabel = content?.messageLabel || 'Why do you want AODZN to mentor you?';
+  const messagePlaceholder = content?.messagePlaceholder || 'What are you working on, and what would you want out of mentorship?';
+  const submitLabel = content?.submitLabel || 'Send application';
+  const successHeading = content?.successHeading || 'Application received.';
+  const successMessage = content?.successMessage || "I read every application myself and reach out when there's a fit.";
+
   const [formData, setFormData] = useState({
     progress: '',
     name: '',
@@ -184,11 +202,10 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                 <CheckCircle2 className="w-10 h-10" />
               </div>
               <h3 className="font-display font-medium uppercase text-4xl sm:text-5xl leading-tight text-white">
-                Application received.
+                {successHeading}
               </h3>
               <p className="text-sm text-white/60 font-medium max-w-md mx-auto">
-                Thanks, {formData.name || 'friend'} — I read every application myself and reach out
-                when there's a fit.
+                Thanks, {formData.name || 'friend'} — {successMessage}
               </p>
             </div>
           ) : (
@@ -219,14 +236,14 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                   {step === 'progress' && (
                     <div className="space-y-4">
                       <h3 className="font-display font-medium uppercase text-4xl sm:text-5xl leading-tight text-white">
-                        Let&apos;s get you mentored.
+                        {heading}
                       </h3>
                       <div className="space-y-4">
                         <p className="font-sans text-lg sm:text-xl text-white/70">
-                          Where are you in your design journey right now?
+                          {progressQuestion}
                         </p>
                         <div className="space-y-3 sm:space-y-4">
-                          {PROGRESS_OPTIONS.map((option) => (
+                          {progressOptions.map((option) => (
                             <ChoiceRow
                               key={option}
                               label={option}
@@ -242,12 +259,12 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                   {step === 'details' && (
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-bold uppercase text-white/40">Name</label>
+                        <label className="text-[11px] font-bold uppercase text-white/40">{nameLabel}</label>
                         <input
                           type="text"
                           required
                           autoFocus
-                          placeholder="Your full name"
+                          placeholder={namePlaceholder}
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           onKeyDown={(e) => {
@@ -261,11 +278,11 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[11px] font-bold uppercase text-white/40">Email</label>
+                        <label className="text-[11px] font-bold uppercase text-white/40">{emailLabel}</label>
                         <input
                           type="email"
                           required
-                          placeholder="you@example.com"
+                          placeholder={emailPlaceholder}
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           onKeyDown={(e) => {
@@ -280,11 +297,11 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
 
                       <div className="space-y-2">
                         <label className="text-[11px] font-bold uppercase text-white/40">
-                          Portfolio / LinkedIn
+                          {portfolioLabel}
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. link to your work"
+                          placeholder={portfolioPlaceholder}
                           value={formData.portfolio}
                           onChange={(e) => setFormData({ ...formData, portfolio: e.target.value })}
                           onKeyDown={(e) => {
@@ -302,13 +319,13 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                   {step === 'message' && (
                     <div className="space-y-2">
                       <label className="text-[11px] font-bold uppercase text-white/40">
-                        Why do you want AODZN to mentor you?
+                        {messageLabel}
                       </label>
                       <textarea
                         rows={8}
                         required
                         autoFocus
-                        placeholder="What are you working on, and what would you want out of mentorship?"
+                        placeholder={messagePlaceholder}
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                         className="w-full px-4 py-4 rounded-lg bg-white/5 border border-white/10 text-white placeholder-white/30 focus:outline-none focus:border-white text-sm font-medium resize-none"
@@ -323,9 +340,9 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                       </p>
                       <div className="space-y-3">
                         <SummaryRow label="Where you are" value={formData.progress} onEdit={() => setStepIndex(0)} />
-                        <SummaryRow label="Name" value={formData.name} onEdit={() => setStepIndex(1)} />
-                        <SummaryRow label="Email" value={formData.email} onEdit={() => setStepIndex(1)} />
-                        <SummaryRow label="Portfolio / LinkedIn" value={formData.portfolio} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label={nameLabel} value={formData.name} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label={emailLabel} value={formData.email} onEdit={() => setStepIndex(1)} />
+                        <SummaryRow label={portfolioLabel} value={formData.portfolio} onEdit={() => setStepIndex(1)} />
                         <SummaryRow label="Why mentorship" value={formData.message} onEdit={() => setStepIndex(2)} />
                       </div>
                       {submitError && (
@@ -359,7 +376,7 @@ export default function MentorshipModal({ isOpen, onClose }: MentorshipModalProp
                     onClick={(e) => canAdvance && !submitting && createRipple(e)}
                     className="py-4 sm:py-5 px-8 sm:px-10 rounded-lg bg-white text-black text-sm font-bold uppercase tracking-wide hover:bg-neutral-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3 ripple-container"
                   >
-                    <span>{submitting ? 'Sending…' : 'Send application'}</span>
+                    <span>{submitting ? 'Sending…' : submitLabel}</span>
                     <Send className="w-4 h-4" />
                   </button>
                 ) : (

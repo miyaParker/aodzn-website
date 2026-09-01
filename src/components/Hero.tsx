@@ -33,7 +33,7 @@ function HeroCta({ tagline, ctaLabel }: { tagline: string; ctaLabel: string }) {
       </p>
 
       {/* Big Explore Pill Button */}
-      <CtaButton label={ctaLabel} href="#work" size="lg" variant="dark" className="shrink-0 mx-auto sm:mx-0 sm:mr-auto md:ml-auto md:mr-0" />
+      <CtaButton label={ctaLabel} href="#works" size="lg" variant="dark" className="shrink-0 mx-auto sm:mx-0 sm:mr-auto md:ml-auto md:mr-0" />
     </div>
   );
 }

@@ -22,6 +22,9 @@ const ICON_SIZE_CLASSES = {
 const VARIANT_CLASSES = {
   dark: 'bg-black text-white hover:bg-neutral-800',
   light: 'bg-white text-black hover:bg-neutral-200',
+  // Site's blue accent — same color/hover treatment as the mobile "View All
+  // Works" button in PortfolioSection.
+  accent: 'bg-[#04a3cc] text-black hover:brightness-110',
 } as const;
 
 interface CtaButtonProps {
