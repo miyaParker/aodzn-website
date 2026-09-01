@@ -25,10 +25,28 @@ const mangoGrotesque = localFont({
   display: 'swap',
 });
 
+const title = 'AODZN — Abdulazees Olayinka | Senior Creative Product Designer';
+const description =
+  'Portfolio of Abdulazees Olayinka (AODZN), a Senior Creative Product Designer partnering with founders and product teams to turn ambiguous problems into products people love using.';
+
 export const metadata: Metadata = {
-  title: 'AODZN — Abdulazees Olayinka | Senior Creative Product Designer',
-  description:
-    'Award-worthy cinematic portfolio with GSAP animations, Lenis smooth scrolling, and interactive digital product experiences.',
+  metadataBase: new URL('https://www.aodzn.com'),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: 'https://www.aodzn.com',
+    siteName: 'AODZN',
+    type: 'website',
+    images: [{ url: '/abdul.jpeg', width: 960, height: 1280 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: ['/abdul.jpeg'],
+  },
 };
 
 export default function RootLayout({
