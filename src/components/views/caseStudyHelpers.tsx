@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Project } from '../../types';
 
 // Tints a project's brand hex for use as a section background — keeps every
@@ -115,6 +116,41 @@ export function CaseStudyHero({
         {project.subtitle}
       </h1>
     </section>
+  );
+}
+
+// Closing bridge to the Footer, shared by every case-study template: a
+// full-bleed link to whichever project follows this one in the Works order,
+// so a reader who just finished a case study has somewhere to go next
+// instead of hitting the footer immediately.
+export function NextProjectSection({ project }: { project: Project }) {
+  return (
+    <Link
+      href={`/works/${project.id}`}
+      data-cursor="view"
+      data-cursor-text="VIEW CASE STUDY"
+      className="group relative flex flex-col items-center justify-center gap-6 py-24 sm:py-36 px-5 xl:px-16 overflow-hidden bg-black text-white text-center"
+    >
+      <Image
+        src={project.image}
+        alt={`${project.title} preview`}
+        fill
+        loading="lazy"
+        sizes="100vw"
+        className="object-cover opacity-40 transition-transform duration-700 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-black/50 transition-colors group-hover:bg-black/40" />
+
+      <span className="relative z-10 text-sm sm:text-base font-bold uppercase tracking-widest text-white/70">
+        Next Up
+      </span>
+      <h2 className="relative z-10 font-display font-medium uppercase text-6xl sm:text-8xl lg:text-9xl leading-[0.92]">
+        {project.title}
+      </h2>
+      <span className="relative z-10 text-sm sm:text-base font-bold uppercase tracking-widest underline underline-offset-4 decoration-white/40 group-hover:decoration-white transition-colors">
+        View Case Study
+      </span>
+    </Link>
   );
 }
 

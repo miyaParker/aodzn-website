@@ -6,10 +6,11 @@ import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
 import { HomePageContent, Project, SiteSettings } from '../../types';
-import { tint, shade, ink, Reveal, CaseStudyHero } from './caseStudyHelpers';
+import { tint, shade, ink, Reveal, CaseStudyHero, NextProjectSection } from './caseStudyHelpers';
 
 interface BrandCaseStudyViewProps {
   project: Project;
+  nextProject?: Project;
   siteSettings: SiteSettings;
   footerCta: HomePageContent['footerCta'];
   contactModalContent: HomePageContent['contactModal'];
@@ -59,6 +60,7 @@ function useGoogleFont(name?: string) {
 
 export default function BrandCaseStudyView({
   project,
+  nextProject,
   siteSettings,
   footerCta,
   contactModalContent,
@@ -258,7 +260,7 @@ export default function BrandCaseStudyView({
                       fill
                       loading="lazy"
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </div>
                   <span
@@ -460,6 +462,8 @@ export default function BrandCaseStudyView({
             </div>
           )}
         </section>
+
+        {nextProject && <NextProjectSection project={nextProject} />}
       </main>
 
       <Footer siteSettings={siteSettings} footerCta={footerCta} onOpenContact={() => setContactOpen(true)} />

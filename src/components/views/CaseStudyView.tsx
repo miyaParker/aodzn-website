@@ -6,10 +6,11 @@ import Navbar from '../Navbar';
 import Footer from '../Footer';
 import ContactModal from '../ContactModal';
 import { HomePageContent, Project, SiteSettings } from '../../types';
-import { tint, ink, Reveal, GallerySlideshow, CaseStudyHero } from './caseStudyHelpers';
+import { tint, ink, Reveal, GallerySlideshow, CaseStudyHero, NextProjectSection } from './caseStudyHelpers';
 
 interface CaseStudyViewProps {
   project: Project;
+  nextProject?: Project;
   siteSettings: SiteSettings;
   footerCta: HomePageContent['footerCta'];
   contactModalContent: HomePageContent['contactModal'];
@@ -17,6 +18,7 @@ interface CaseStudyViewProps {
 
 export default function CaseStudyView({
   project,
+  nextProject,
   siteSettings,
   footerCta,
   contactModalContent,
@@ -234,6 +236,7 @@ export default function CaseStudyView({
           </div>
         </section>
 
+        {nextProject && <NextProjectSection project={nextProject} />}
       </main>
 
       <Footer siteSettings={siteSettings} footerCta={footerCta} onOpenContact={() => setContactOpen(true)} />
