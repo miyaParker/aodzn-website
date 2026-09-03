@@ -230,7 +230,7 @@ export default function BrandCaseStudyView({
             </div>
 
             <div className="flex flex-col gap-10">
-              <Reveal className="aspect-[4/3] flex items-center justify-center bg-white p-16">
+              <Reveal className="aspect-[4/3] flex items-center justify-center overflow-hidden bg-white p-16">
                 {project.logo ? (
                   <div className="relative w-full h-full">
                     <Image
