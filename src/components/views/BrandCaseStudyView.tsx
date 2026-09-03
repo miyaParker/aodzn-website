@@ -355,11 +355,11 @@ export default function BrandCaseStudyView({
             {palette.map((c) => (
               <Reveal
                 key={c.name}
-                className="flex-1 flex flex-col justify-end gap-1 px-6 py-14 sm:py-20 min-h-[160px] border border-black/10"
+                className="flex-1 min-w-0 flex flex-col justify-end gap-1 px-6 py-14 sm:py-20 min-h-[160px] border border-black/10"
                 style={{ backgroundColor: c.hex }}
               >
-                <span className="text-xl sm:text-2xl font-semibold" style={{ color: ink(c.hex) }}>{c.name}</span>
-                <span className="text-sm sm:text-base font-mono" style={{ color: ink(c.hex, 0.7) }}>{c.hex}</span>
+                <span className="text-xl sm:text-2xl font-semibold truncate" style={{ color: ink(c.hex) }}>{c.name}</span>
+                <span className="text-sm sm:text-base font-mono truncate" style={{ color: ink(c.hex, 0.7) }}>{c.hex}</span>
               </Reveal>
             ))}
           </section>
