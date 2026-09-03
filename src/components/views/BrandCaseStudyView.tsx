@@ -230,7 +230,7 @@ export default function BrandCaseStudyView({
             </div>
 
             <div className="flex flex-col gap-10">
-              <Reveal className="aspect-[4/3] flex items-center justify-center bg-white p-16">
+              <Reveal className="flex items-center justify-center bg-white p-16">
                 {project.logo ? (
                   <div className="relative w-full h-full">
                     <Image
@@ -238,8 +238,10 @@ export default function BrandCaseStudyView({
                       alt={`${project.title} logo`}
                       fill
                       loading="lazy"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-contain"
+                      width={1000}
+                      height={1000}
+                      // sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-contain w-full h-auto"
                     />
                   </div>
                 ) : (
