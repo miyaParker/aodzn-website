@@ -98,7 +98,7 @@ export default function BrandCaseStudyView({
   ];
 
   return (
-    <div className="relative min-h-screen bg-white text-[#111111] antialiased selection:bg-black selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen bg-white text-[#111111] antialiased selection:bg-black selection:text-white">
       <Navbar
         siteSettings={siteSettings}
         navItems={navItems}
@@ -230,18 +230,16 @@ export default function BrandCaseStudyView({
             </div>
 
             <div className="flex flex-col gap-10">
-              <Reveal className="flex items-center justify-center bg-white p-16">
+              <Reveal className="aspect-[4/3] flex items-center justify-center bg-white p-16">
                 {project.logo ? (
                   <div className="relative w-full h-full">
                     <Image
                       src={project.logo}
                       alt={`${project.title} logo`}
-                      // fill
+                      fill
                       loading="lazy"
-                      width={1000}
-                      height={1000}
-                      // sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-contain w-full h-auto"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-contain"
                     />
                   </div>
                 ) : (
