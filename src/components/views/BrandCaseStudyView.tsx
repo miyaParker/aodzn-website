@@ -98,7 +98,7 @@ export default function BrandCaseStudyView({
   ];
 
   return (
-    <div className="relative min-h-screen bg-white text-[#111111] antialiased selection:bg-black selection:text-white">
+    <div className="relative min-h-screen bg-white text-[#111111] antialiased selection:bg-black selection:text-white overflow-x-hidden">
       <Navbar
         siteSettings={siteSettings}
         navItems={navItems}
