@@ -236,7 +236,7 @@ export default function BrandCaseStudyView({
                     <Image
                       src={project.logo}
                       alt={`${project.title} logo`}
-                      fill
+                      // fill
                       loading="lazy"
                       width={1000}
                       height={1000}
