@@ -239,6 +239,10 @@ export default function Footer({ siteSettings, footerCta, onOpenContact }: Foote
             <p>&copy;{new Date().getFullYear()} {siteSettings.copyrightName}</p>
 
             <div className="flex items-center gap-6">
+              <a href="mailto:hello@aodzn.com" className="hover:text-white transition-colors">
+                hello@aodzn.com
+              </a>
+
               {siteSettings.footerLegalLinks.map((link) => (
                 <a key={link.label} href={link.href} className="hover:text-white transition-colors">
                   {link.label}
