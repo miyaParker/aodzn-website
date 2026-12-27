@@ -218,7 +218,7 @@ function ImageFrame({
   isActive: boolean;
   caseStudyCtaLabel: string;
 }) {
-  const initials = project.client.charAt(0).toUpperCase();
+  // const initials = project.client.charAt(0).toUpperCase();
 
   return (
     <Link
@@ -246,6 +246,7 @@ function ImageFrame({
         )}
         <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-black/30 pointer-events-none" />
 
+        {/* Logo and title overlay, hidden for now
         <div className="absolute inset-0 flex items-center justify-center gap-3 sm:gap-4 px-6">
           {project.logo ? (
             <div className="relative w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-sm overflow-hidden bg-white flex items-center justify-center p-1.5">
@@ -259,10 +260,11 @@ function ImageFrame({
               {initials}
             </div>
           )}
-          {/* <span className="font-display font-medium uppercase text-white text-3xl sm:text-5xl lg:text-6xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+          <span className="font-display font-medium uppercase text-white text-3xl sm:text-5xl lg:text-6xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
             {project.title}
-          </span> */}
+          </span>
         </div>
+        */}
       </div>
     </Link>
   );
