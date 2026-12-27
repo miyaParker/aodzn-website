@@ -259,9 +259,9 @@ function ImageFrame({
               {initials}
             </div>
           )}
-          <span className="font-display font-medium uppercase text-white text-3xl sm:text-5xl lg:text-6xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+          {/* <span className="font-display font-medium uppercase text-white text-3xl sm:text-5xl lg:text-6xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
             {project.title}
-          </span>
+          </span> */}
         </div>
       </div>
     </Link>
