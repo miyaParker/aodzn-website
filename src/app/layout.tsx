@@ -49,9 +49,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Rebuild pages at most once an hour, so Sanity edits appear without a
+// Rebuild pages at most once a minute, so Sanity edits appear without a
 // redeploy. Applies to every route under this layout.
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default function RootLayout({
   children,
